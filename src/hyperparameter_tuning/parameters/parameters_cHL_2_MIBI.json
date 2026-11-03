@@ -1,0 +1,142 @@
+{
+    "common":{
+        "cHL_2_MIBI": "/gpfs/lsdf02/sd22c003/phenotyping_benchmark/datasets/cHL_2_MIBI/quantification/processed/cHL_2_MIBI_quantification.csv",
+        "cols": "CD45,CD20,dsDNA,pSLP-76,SLP-76,anti-H2AX (pS139),CD163,Histone H3,CD45RO,CD28,CD153 (CD30L),Lag3,CD4,CD11c,CD56,FoxP3,GATA3,Granzyme B,PD-L1,CD16,Ki-67,PD-1,Pax-5,Tox,CD161,CD68,B2-Microglobulin,CD8,CD3,HLA1,CD15,Tbet,CD14,CD123,CXCR5,CD45RA,HLA-DR,CD57,IL-10,CD30,TIM3,RORgT,TCRgd,CD86,CD25,Na-K ATPase,cell_id,cellSize,x,y,sample_id,level_1_cell_type,level_2_cell_type,cell_type",
+        "sep_col": "cell_id",
+        "optuna_n_trials": "200"
+    },
+
+    "astir":{
+        "quant_path": "/gpfs/lsdf02/sd22c003/phenotyping_benchmark/datasets/cHL_2_MIBI/quantification/processed/cHL_2_MIBI_quantification.csv",
+        "decision_matrix_path": "/home/hd/hd_hd/hd_ki340/hd_ki340-benchmark/philippe-optuna/spCellEval/src/methods/astir/cell_types_cHL_2_MIBI.yml",
+        "separate_col": "cell_id",
+        "batch_size": 128,
+        "random_seed": 42,
+        "n_runs": 1, 
+        "output_path": "/gpfs/bwfor/work/ws/hd_ki340-benchmark/output/astir_output",
+        "optimize": {"delta_loss":["float", 0.0001, 0.1], "learning_rate":["float", 0.0001, 0.1], "max_epochs":["int", 10, 100], "scaling":["int", 1, 1000], "log1p":["cat", [true, false]], "n_init": ["int", 1, 15], "n_init_epochs": ["int", 1, 15]},
+        "optuna_n_trials":200
+    },
+
+    "leiden": {
+        "input":"/gpfs/lsdf02/sd22c003/phenotyping_benchmark/datasets/cHL_2_MIBI/quantification/processed/cHL_2_MIBI_quantification.csv",
+        "output_path": "/gpfs/bwfor/work/ws/hd_ki340-benchmark/output/leiden_output",
+        "markers": ["CD45","CD20","dsDNA","pSLP-76","SLP-76","anti-H2AX (pS139)","CD163","Histone H3","CD45RO","CD28","CD153 (CD30L)","Lag3","CD4","CD11c","CD56","FoxP3","GATA3","Granzyme B","PD-L1","CD16","Ki-67","PD-1","Pax-5","Tox","CD161","CD68","B2-Microglobulin","CD8","CD3","HLA1","CD15","Tbet","CD14","CD123","CXCR5","CD45RA","HLA-DR","CD57","IL-10","CD30","TIM3","RORgT","TCRgd","CD86","CD25","Na-K ATPase"],
+        "arcsine": false,
+        "log": "short",
+        "iterations": 5,
+        "optimize": {"resolutions": ["float", 0.1, 2.0, 0.1], "PCA": ["cat", [true,false]], "normalization": ["cat", [true,false]], "harmony": ["cat", [true,false]]},
+        "optuna_n_trials": 200
+    },
+
+    "logistic_regression":{
+        "main_dir":null,
+        "dataset_path": "/gpfs/lsdf02/sd22c003/phenotyping_benchmark/datasets/cHL_2_MIBI/",
+        "model": "logistic_regression", 
+        "kfold_method":"StratifiedGroupKFold", 
+        "granularity_level": "level3", 
+        "random_state": 42, 
+        "n_jobs_model": 1, 
+        "model_kwargs":"/home/hd/hd_hd/hd_ki340/hd_ki340-benchmark/philippe-optuna/ml_kwargs/logistic_regression_kwargs.json",
+        "dumb_columns": "cell_id,cellSize,x,y,sample_id,level_1_cell_type,level_2_cell_type,cell_type",
+        "output_path":"/gpfs/bwfor/work/ws/hd_ki340-benchmark/output/logistic_regression_output",
+        "verbose":2,
+        "kwargs":["class_weight", "C"],
+        "optimize":{"C":["float", 0.5, 100, 0.1], "scaling": ["cat", ["Yes", "No"]], "class_weight": ["cat", ["balanced", null]]},
+        "optuna_n_trials":200
+    },
+
+    "random_forest":{
+        "main_dir":null,
+        "dataset_path": "/gpfs/lsdf02/sd22c003/phenotyping_benchmark/datasets/cHL_2_MIBI/",
+        "model": "random_forest", 
+        "kfold_method":"StratifiedGroupKFold", 
+        "granularity_level": "level3", 
+        "random_state": 42, 
+        "n_jobs_model": 1, 
+        "model_kwargs":"/home/hd/hd_hd/hd_ki340/hd_ki340-benchmark/philippe-optuna/ml_kwargs/random_forest_kwargs.json",  
+        "dumb_columns": "cell_id,cellSize,x,y,sample_id,level_1_cell_type,level_2_cell_type,cell_type",
+        "output_path":"/gpfs/bwfor/work/ws/hd_ki340-benchmark/output/random_forest_output",
+        "verbose":2,
+        "kwargs":["class_weight", "n_estimators", "max_depth", "min_samples_split", "min_samples_leaf"],
+        "class_weight":"balanced",
+        "optimize":{"n_estimators": ["int", 10, 500], "max_depth": ["int", 1, 40], "min_samples_split":["float", 0.05, 1.0, 0.05], "min_samples_leaf": ["int", 1, 5], "scaling":["cat", ["Yes", "No"]], "class_weight":["cat",["balanced", "balanced_subsample", null]]},
+        "optuna_n_trials":200
+    },
+
+    "scyan": {
+        "dataset_path": "/gpfs/lsdf02/sd22c003/phenotyping_benchmark/datasets/cHL_2_MIBI/quantification/processed/cHL_2_MIBI_quantification.csv",
+        "seed": 42,
+        "n_runs": 3,
+        "granularity_level": "level3",
+        "remove_columns": null,
+        "remove_cell_types": null,
+        "decision_matrix_path": "/home/hd/hd_hd/hd_ki340/hd_ki340-benchmark/philippe-optuna/spCellEval/src/methods/scyan/cHL_2_MIBI_decision_matrix_level3.csv",
+        "accelerator": "auto",
+        "split_col": "cell_id",
+        "batch_key": null,
+        "remove_result_cell_types": null,
+        "preprocess": true,
+        "output_path": "/gpfs/bwfor/work/ws/hd_ki340-benchmark/output/scyan_output",
+        "optimize": {"prior_std": ["float", 0.10, 2, 0.1], "patience":["int",1,15], "temperature":["float", 0.10, 5.0, 0.1], "scaling":["int", 1, 1000], "log1p":["cat", [true, false]]},
+        "optuna_n_trials": 200
+    },
+
+    "starling": {
+        "dataset_path": "/gpfs/lsdf02/sd22c003/phenotyping_benchmark/datasets/cHL_2_MIBI/quantification/processed/cHL_2_MIBI_quantification.csv",
+        "seed": 42,
+        "split_col_name": "cell_id",
+        "cell_size_col_name": "area",
+        "n_runs": 1,
+        "output_path": "/gpfs/bwfor/work/ws/hd_ki340-benchmark/output/starling_output",
+        "optimize": {"k_cluster": ["int", 2, 20], "transform":["cat", ["log1p","arcsinh",null]], "scaling": ["int", 1, 1000], "initial_clustering":["cat",["KM","GMM","FS","PG"]], "dist_option":["cat",["T","N"]], "singlet_prop":["float",0,1,0.1], "model_cell_size":["cat",["Y","N"]],"lr":["float", 0.001,1,0.001], "model_regularizer":["float", 0.10,3,0.1]},
+        "optuna_n_trials": 200
+    },
+
+    "tacit":{
+        "input_path": "/gpfs/lsdf02/sd22c003/phenotyping_benchmark/datasets/cHL_2_MIBI/quantification/processed/cHL_2_MIBI_quantification.csv",
+        "decision_matrix_path": "/home/hd/hd_hd/hd_ki340/hd_ki340-benchmark/philippe-optuna/spCellEval/src/methods/TACIT/cHL_2_MIBI_decision_matrix_level3.csv",
+        "separate_col": "cellSize",
+        "n": 1,
+        "output_path": "/gpfs/bwfor/work/ws/hd_ki340-benchmark/output/tacit_output",
+        "optimize": {"r":["int", 1, 30], "p":["int", 1, 20], "scaling":["int", 1, 1000], "log1p":["cat", [true, false]]},
+        "optuna_n_trials": 200
+    },
+
+    "tribus":{
+        "dataset_path":"/gpfs/lsdf02/sd22c003/phenotyping_benchmark/datasets/cHL_2_MIBI/quantification/processed/cHL_2_MIBI_quantification.csv",
+        "seed": 42, 
+        "n_runs": 1, 
+        "seed_stability_mode": true, 
+        "granularity_level": "level3", 
+        "columns_to_use": "CD45,CD20,dsDNA,pSLP-76,SLP-76,anti-H2AX (pS139),CD163,Histone H3,CD45RO,CD28,CD153 (CD30L),Lag3,CD4,CD11c,CD56,FoxP3,GATA3,Granzyme B,PD-L1,CD16,Ki-67,PD-1,Pax-5,Tox,CD161,CD68,B2-Microglobulin,CD8,CD3,HLA1,CD15,Tbet,CD14,CD123,CXCR5,CD45RA,HLA-DR,CD57,IL-10,CD30,TIM3,RORgT,TCRgd,CD86,CD25,Na-K ATPase", 
+        "remove_cell_types": null,
+        "decision_matrix_path": "/home/hd/hd_hd/hd_ki340/hd_ki340-benchmark/philippe-optuna/spCellEval/src/methods/tribus/logic_table_cHL_2_MIBI_level3.xlsx", 
+        "normalization": null, 
+        "tuning": 0, 
+        "depth": 3, 
+        "remove_result_cell_types": null, 
+        "output_path": "/gpfs/bwfor/work/ws/hd_ki340-benchmark/output/tribus_output",
+        "optimize": {"sigma":["float", 0, 10], "learning_rate":["float", 0.01, 10], "scaling":["int",1,1000], "log1p":["cat",[true,false]], "normalization":["cat",["z_score",null]], "clustering_threshold": ["float",10,500,1], "undefined_threshold": ["float",0.0001,0.5], "other_threshold": ["float",0.1,1,0.05]},
+        "optuna_n_trials":200
+    },
+
+    "xgboost":{
+        "main_dir":null,
+        "dataset_path": "/gpfs/lsdf02/sd22c003/phenotyping_benchmark/datasets/cHL_2_MIBI/",
+        "model": "xgboost", 
+        "kfold_method":"StratifiedGroupKFold", 
+        "granularity_level": "level3", 
+        "random_state": 42, 
+        "n_jobs_model": 1, 
+        "model_kwargs":"/home/hd/hd_hd/hd_ki340/hd_ki340-benchmark/philippe-optuna/ml_kwargs/xgboost_kwargs.json",  
+        "dumb_columns": "cell_id,cellSize,x,y,sample_id,level_1_cell_type,level_2_cell_type,cell_type",
+        "output_path":"/gpfs/bwfor/work/ws/hd_ki340-benchmark/output/xgboost_output",
+        "verbose":2,
+        "kwargs":["class_weight", "early_stopping_rounds", "n_estimators", "max_depth", "learning_rate", "min_child_weight", "subsample", "gamma", "lambda", "alpha"],
+        "early_stopping_rounds": 10,
+        "class_weight": "balanced", 
+        "optimize":{"n_estimators":["int",50,300], "max_depth":["int",3,15], "learning_rate":["float",0.001,1], "min_child_weight":["int",0,5], "subsample":["float",0,1], "gamma":["float", 0, 5], "scaling":["cat", ["Yes", "No"]], "lambda":["float",0,10,0.5], "alpha":["float", 0,10,0.5]},
+        "optuna_n_trials":200
+    }
+}
