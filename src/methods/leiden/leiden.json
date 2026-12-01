@@ -1,0 +1,18 @@
+{
+  "method": "leiden",
+  "defaults": {
+    "exclude_markers": [],
+    "transform": "none",
+    "cofactor": 5.0,
+    "iterations": 5,
+    "resolution": 1.0,
+    "subcluster_times": 0,
+    "subcluster_min_cells": 20,
+    "subcluster_resolution": 0.8,
+    "log": "off"
+  },
+  "datasets": {
+    "cHL_2_MIBI": {},
+    "IMMUcan": {}
+  }
+}

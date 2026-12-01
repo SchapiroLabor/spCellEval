@@ -17,6 +17,7 @@ script_dir <- dirname(normalizePath(
 ))
 utils_dir <- normalizePath(file.path(script_dir, "..", "utils"))
 source(file.path(utils_dir, "clustering_utils.R"))
+source(file.path(utils_dir, "config_io.R"))
 source(file.path(utils_dir, "fold_timer.R"))
 START <- Sys.time()  # fold_times.csv: the run is timed from here, after the library() calls
 
@@ -24,23 +25,28 @@ START <- Sys.time()  # fold_times.csv: the run is timed from here, after the lib
 parser <- ArgumentParser(description = "Cluster Nimbus processed data and with Phenograph, FlowSOM and FuseSOM")
 
 # Define arguments
+parser$add_argument("--dataset", dest = "dataset", required = TRUE,
+                    help = "Dataset block of the config, e.g. IMMUcan")
+parser$add_argument("--config", dest = "config", default = file.path(script_dir, "nimbus.json"),
+                    help = "Method config with the defaults and per-dataset values; command-line values win")
 parser$add_argument("-gt", "--ground_truth", dest = "ground_truth", required = TRUE, help = "Path to input quantification GT CSV file")
 parser$add_argument("-i", "--input", dest = "input", required = TRUE,  help = "Path to nimbus output folder containing one folder per iteration with quantification csv. EG immucan/nimbus/outputs")
 parser$add_argument("-m", "--markers",dest = "markers",  nargs = "+", help = "List of marker columns to use")
 parser$add_argument("-o", "--output", dest = "output_path", required = TRUE, help = "Path to output folder")
-parser$add_argument("--remove_str", dest = "remove_str", required = FALSE, default = "None", type = "character", help = "String to remove from sample_id column of quantification data to match fov column of nimbus data.")
-parser$add_argument("-k", "--k_phenograph", dest = "k_phenograph", nargs = "+", type = "integer", default = c(40),
-                    help = "List of k values for PhenoGraph clustering (default: 40)")
-parser$add_argument("-fuse","--fuse_clusters", dest = "fuse_clusters", nargs = "+", type = "integer", required = TRUE,
+parser$add_argument("--remove_str", dest = "remove_str", type = "character", help = "String to remove from sample_id column of quantification data to match fov column of nimbus data.")
+parser$add_argument("-k", "--k_phenograph", dest = "k_phenograph", nargs = "+", type = "integer",
+                    help = "List of k values for PhenoGraph clustering")
+parser$add_argument("-fuse","--fuse_clusters", dest = "fuse_clusters", nargs = "+", type = "integer",
                     help = "List of cluster numbers for FuseSOM")
-parser$add_argument("-flow", "--flow_clusters", dest = "flow_nclus", type = "integer", required = TRUE,
+parser$add_argument("-flow", "--flow_clusters", dest = "flow_nclus", type = "integer",
                     help = "Number of metaclusters for FlowSOM")
-parser$add_argument('-l', '--log', dest='log', required= FALSE, default='off', choices=c('short', 'long', 'off'), help='Logging level: short, long, or off (default: long)' )
-parser$add_argument('-it', '--iterations', dest='iterations', type="integer", required= FALSE, default=5, help='Number of iterations to run (default: 5)')
-parser$add_argument("-n", "--normalization", dest = "normalization", default = FALSE, help = "Should row normalization to 1 be performed before clustering. Default FALSE")
+parser$add_argument('-l', '--log', dest='log', choices=c('short', 'long', 'off'), help='Logging level: short, long, or off')
+parser$add_argument('-it', '--iterations', dest='iterations', type="integer", help='Number of iterations to run')
+parser$add_argument("-n", "--normalization", dest = "normalization", help = "Should row normalization to 1 be performed before clustering")
 
 # Parse arguments
 args <- parser$parse_args()
+args <- fill_from_config(args, load_config(args$config, args$dataset))
 
 #### Logging setup ####
 if (args$log != "off")
@@ -173,15 +179,5 @@ for (cl in names(fold_times)) {
 
 #exemplar run 
 #chmod +x Nimbus_R_clustering.R
-# ./Nimbus_R_clustering.R -gt ../chl2/cHL_2_MIBI_quantification.csv -i ../nimbus/nimbus_chl2 -m CD163 CD45RO CD28 'Na-K ATPase' -o ../nimbus/nimbus_chl2 -fuse 12 40 -flow 12
-
-#parameters for chl2: 
-# -markers CD45 CD20 'pSLP-76' 'SLP-76' 'anti-H2AX (pS139)' CD163 CD45RO CD28 'CD153 (CD30L)' Lag3 CD4 CD11c CD56 FoxP3 GATA3 'Granzyme B' 'PD-L1' CD16 'Ki-67' 'PD-1' 'Pax-5' Tox CD161 CD68 'B2-Microglobulin' CD8 CD3 HLA1 CD15 Tbet CD14 CD123 CXCR5 CD45RA 'HLA-DR' CD57 'IL-10' CD30 TIM3 RORgT TCRgd CD86 CD25 'Na-K ATPase'
-# -fuse 12
-# -flow 12
-# --remove_str '.csv'
-
-#parameters for immucan:
-# -markers MPO SMA CD16 CD38 HLADR CD27 CD15 CD45RA CD163 B2M CD20 CD68 Ido1 CD3 LAG3 CD11c PD1 PDGFRb CD7 GrzB PDL1 TCF7 CD45RO FOXP3 ICOS CD8a CarbonicAnhydrase CD33 Ki67 VISTA CD40 CD4 CD14 Ecad CD303 CD206 cleavedPARP
-# -fuse 15
-# -flow 15
+# ./Nimbus_R_clustering.R --dataset cHL_2_MIBI -gt ../chl2/cHL_2_MIBI_quantification.csv -i ../nimbus/nimbus_chl2 -o ../nimbus/nimbus_chl2
+# (markers, cluster numbers and remove_str per dataset: nimbus.json)

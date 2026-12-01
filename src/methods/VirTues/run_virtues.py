@@ -4,7 +4,7 @@ run_virtues.py — VirTues config-driven pipeline (dataset-agnostic)
 ==================================================================
 
 Per-dataset settings (marker exclusions, UniProt map) live in
-src/methods/configs/virtues.json, keyed by the dataset folder name. Data
+virtues.json next to this script, keyed by the dataset folder name. Data
 loading is shared via benchmark_io.py; the supervised LogReg head, Leiden
 clustering, greedy F1 and output saving via utils_foundational_models.py.
 
@@ -18,7 +18,6 @@ Usage
 -----
 python src/methods/VirTues/run_virtues.py all \\
     --dataset-path <data>/IMMUcan \\
-    --config       src/methods/configs/virtues.json \\
     --virtues-dir  <path to VirTues checkout> \\
     --output-dir   <results>/IMMUcan/virtues_sp32
 """
@@ -270,7 +269,8 @@ def build_parser():
         )
         p.add_argument('--dataset-path', required=True,
                        help='Dataset directory (markers.txt, quantification/, raw_images/, segmentation/)')
-        p.add_argument('--config', required=True, help='Path to virtues.json')
+        p.add_argument('--config', default=str(Path(__file__).with_name('virtues.json')),
+                       help='Method config with the defaults and per-dataset values; command-line values win')
         p.add_argument('--virtues-dir', required=True, help='VirTues repository checkout')
         p.add_argument('--output-dir', required=True)
         p.add_argument('--folds-dir', default=None,

@@ -2,7 +2,7 @@
 """
 run_stellar.py — supervised STELLAR (GNN) cell phenotyping, config-driven.
 
-Per-dataset settings live in configs/stellar.json, keyed by the dataset folder name.
+Per-dataset settings live in stellar.json next to this script, keyed by the dataset folder name.
 The neighbourhood radius is set in micrometres (neighbourhood_um) and converted to
 pixels with the dataset's pixel_size_um. Ground truth and folds come from the
 benchmark's quantification table and fold CSVs (utils/benchmark_io.py).
@@ -17,8 +17,7 @@ Output (<output-dir>/stellar_supervised/):
     models/model_fold<fold>.pth, learning_curves/fold_<fold>.csv, fold_metrics_summary.csv
 
 Usage:
-    python run_stellar.py --dataset-path <data>/cHL_2_MIBI --config configs/stellar.json \
-        --output-dir <results>/cHL_2_MIBI
+    python run_stellar.py --dataset-path <data>/cHL_2_MIBI --output-dir <results>/cHL_2_MIBI
     python run_stellar.py ... --fold 0 --epochs 2 --device cpu
 """
 
@@ -224,7 +223,8 @@ def main():
     p = argparse.ArgumentParser(description="Supervised STELLAR GNN, config-driven")
     p.add_argument("--dataset-path", required=True,
                    help="Dataset directory (markers.txt, quantification/, raw_images/, segmentation/)")
-    p.add_argument("--config", required=True, help="Path to stellar.json")
+    p.add_argument("--config", default=str(Path(__file__).with_name("stellar.json")),
+                   help="Method config with the defaults and per-dataset values; command-line values win")
     p.add_argument("--output-dir", required=True)
     p.add_argument("--folds-dir", default=None, help="Fold CSV directory, absolute or relative to --dataset-path")
     p.add_argument("--include-validation", action=argparse.BooleanOptionalAction, default=None,

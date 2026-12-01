@@ -1,0 +1,31 @@
+{
+  "method": "celllens",
+  "defaults": {
+    "exclude_markers": [],
+    "image_col": "sample_id",
+    "init_n_clusters": 10,
+    "image_ext": ".tiff",
+    "crop_um": 100,
+    "truncation": 0.9,
+    "cnn_epochs": 200,
+    "gnn_epochs": 5000,
+    "iterations": 5,
+    "seed": 0,
+    "log": "off",
+    "subcluster_times": 0,
+    "subcluster_min_cells": 20,
+    "subcluster_resolution": 1.0,
+    "subcluster_small_neighbors": 10
+  },
+  "datasets": {
+    "cHL_2_MIBI": {
+      "pixel_size": 0.78,
+      "exclude_markers": ["dsDNA", "Histone H3"]
+    },
+    "IMMUcan": {
+      "pixel_size": 1.0,
+      "exclude_markers": ["HistoneH3", "DNA1", "DNA2"],
+      "image_col": "image"
+    }
+  }
+}

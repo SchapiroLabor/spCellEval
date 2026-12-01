@@ -14,6 +14,7 @@ import scanpy as sc
 from celllens.utils import drop_zero_variability_columns, cluster_refine, clean_cluster
 from utils.greedy_f1_utils import greedy_f1_score, cluster_purity, purity_suffix
 from utils.fold_timer import FoldTimer
+from utils.benchmark_io import fill_from_config, load_config
 
 START = time.perf_counter()  # fold_times.csv: the run is timed from here, after the package imports
 
@@ -22,15 +23,17 @@ START = time.perf_counter()  # fold_times.csv: the run is timed from here, after
 #   <input>/<method>/it<i>/*_embedding.csv  and  <input>/<method>/level3/predictions_<i>.csv (for feature_labels)
 
 parser = argparse.ArgumentParser(description='CellLENS clustering with optional recursive subclustering on saved CellLENS embeddings.')
+parser.add_argument("--dataset", required=True, help="Dataset block of the config, e.g. IMMUcan")
+parser.add_argument("--config", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "celllens.json"),
+                    help="Method config with the defaults and per-dataset values; command-line values win")
 parser.add_argument('-i', '--input', dest='input_path', type=str, default=None, help='Dataset folder containing the CellLENS method folder (default: same as -o)')
 parser.add_argument('-o', '--output', dest='output_path', type=str, required=True, help='Dataset folder the subclustering method folder is written to')
 parser.add_argument('-m', '--method', dest='method', required=True, choices=['CellLENS_Lite', 'CellLENS_Full'], help='CellLENS method folder to read from')
-parser.add_argument('-sc', '--subcluster_times', dest='subcluster_times', type=int, default=0, help='Number of recursive subclustering rounds (default: 0 = only re-run the CellLENS clustering)')
-parser.add_argument('-sm', '--subcluster_min_cells', dest='subcluster_min_cells', type=int, default=20, help='Minimal number of cells a cluster needs to be subclustered; always at least subcluster_small_neighbors + 1 (default: 20)')
-parser.add_argument('-sr', '--subcluster_resolution', dest='subcluster_resolution', type=float, default=1.0, help='Leiden resolution used for subclustering (default: 1.0)')
-parser.add_argument('-sk', '--subcluster_small_neighbors', dest='subcluster_small_neighbors', type=int, default=10, help='n_neighbors used for subclustering clusters with <= 15 cells (default: 10)')
-parser.add_argument('-sp', '--subcluster_purity', dest='subcluster_purity', type=float, default=None, help='Clusters whose majority cell_type fraction is >= this are not subclustered further, -sc is then the max depth. Uses the ground truth (oracle setting) (default: None = off)')
-args = parser.parse_args()
+parser.add_argument('-sc', '--subcluster_times', dest='subcluster_times', type=int, help='Number of recursive subclustering rounds')
+parser.add_argument('-sm', '--subcluster_min_cells', dest='subcluster_min_cells', type=int, help='Minimal number of cells a cluster needs to be subclustered; always at least subcluster_small_neighbors + 1')
+parser.add_argument('-sr', '--subcluster_resolution', dest='subcluster_resolution', type=float, help='Leiden resolution used for subclustering')
+parser.add_argument('-sk', '--subcluster_small_neighbors', dest='subcluster_small_neighbors', type=int, help='n_neighbors used for subclustering clusters with <= 15 cells')
+parser.add_argument('-sp', '--subcluster_purity', dest='subcluster_purity', type=float, help='Clusters whose majority cell_type fraction is >= this are not subclustered further, -sc is then the max depth. Uses the ground truth (oracle setting)')
 
 # get_lens_clustering parameters as used in the CellLENS run scripts
 NEIGHBOR = 15
@@ -90,6 +93,8 @@ def read_lens_times(path):
 
 
 def main():
+    args = parser.parse_args()
+    fill_from_config(args, load_config(args.config, args.dataset))
     method_dir = os.path.join(args.input_path or args.output_path, args.method)
     out_dir = os.path.join(args.output_path, f"{args.method}_subclust{args.subcluster_times}{purity_suffix(args.subcluster_purity)}")
     lens_times = read_lens_times(os.path.join(method_dir, 'level3', 'fold_times.csv'))

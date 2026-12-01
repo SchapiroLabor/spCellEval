@@ -7,6 +7,7 @@ from utils.default_classic_ml_models_kfolds import ClassicMLDefault
 import argparse
 import json
 import time
+from utils.benchmark_io import fill_from_config, load_config
 
 START = time.perf_counter()  # fold_times.csv: the run is timed from here, after the package imports
 
@@ -77,6 +78,9 @@ def main():
     parser = argparse.ArgumentParser(
         description='Run classic ML models on the benchmark datasets'
         )
+    parser.add_argument("--dataset", required=True, help="Dataset block of the config, e.g. IMMUcan")
+    parser.add_argument("--config", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "classic_ml.json"),
+                        help="Method config with the defaults and per-dataset values; command-line values win")
     parser.add_argument(
         "--main_dir",
         type=str,
@@ -99,26 +103,22 @@ def main():
         "--kfold_method",
         type=str,
         choices=['StratifiedGroupKFold', 'StratifiedKFold', 'GroupShuffleSplit'],
-        default='StratifiedGroupKFold',
-        help="Which fold creation method was used. Default is StratifiedGroupKFold."
+        help="Which fold creation method was used."
         )
     parser.add_argument(
         "--granularity_level",
         type=str,
         choices=['level1', 'level2', 'level3'],
-        default='level3',
-        help="On which celltype granularity level the method is applied to. Granularity level 3 represents the finest granularity and equals cell subtypes. Default is level3."
+        help="On which celltype granularity level the method is applied to. Granularity level 3 represents the finest granularity and equals cell subtypes."
         )
     parser.add_argument(
         "--random_state",
         type=int,
-        default=42,
         help="Random state for reproducibility"
         )
     parser.add_argument(
         "--n_jobs_model",
         type=int,
-        default=-1,
         help="Number of jobs passed to the model object itself" 
         )
     parser.add_argument(
@@ -137,14 +137,12 @@ def main():
     parser.add_argument(
         "--verbose",
         type=int,
-        default=2,
         help="Verbosity level for xgboost training and evluation"
         )
     parser.add_argument(
         '--scaling',
         type=str,
         choices=['Yes', 'No'],
-        default='Yes',
         help="Whether to scale the data using scikit-learn StandardScaler or not"
         )
     parser.add_argument(
@@ -159,6 +157,7 @@ def main():
 
 
     args = parser.parse_args()
+    fill_from_config(args, load_config(args.config, args.dataset))
     
     print(f"Selected model: {args.model}")
     

@@ -14,7 +14,7 @@ eva/project/notebooks/Eva-pipeline-v7.ipynb). --input tile runs Eva on overlappi
 full-image tiles and averages the token map over each cell's pixels (our own
 approach, see eva/project/notebooks/Eva-pipeline-v3.ipynb). Dataset-specific
 settings (marker exclusions, marker name map, fold directory) live in
-src/methods/configs/eva.json; data access is shared via benchmark_io.py and
+eva.json next to this script; data access is shared via benchmark_io.py and
 the classifier head, Leiden clustering and output writing via
 utils_foundational_models.py.
 
@@ -29,7 +29,6 @@ Usage
 -----
 python run_eva.py all \\
     --dataset-path <data_dir>/IMMUcan \\
-    --config       src/methods/configs/eva.json \\
     --eva-dir      <eva_repo>/project \\
     --output-dir   <results_dir>/eva/IMMUcan
 """
@@ -282,7 +281,8 @@ def build_parser():
                        help='k-fold directory, absolute or relative to --dataset-path')
         p.add_argument('--include-validation', action=argparse.BooleanOptionalAction, default=None,
                        help='Add fold_{i}_validation.csv cells to the training set')
-        p.add_argument('--config', required=True, help='Path to eva.json')
+        p.add_argument('--config', default=str(Path(__file__).with_name('eva.json')),
+                       help='Method config with the defaults and per-dataset values; command-line values win')
         p.add_argument('--eva-dir', required=True, help='Eva project root')
         p.add_argument('--output-dir', required=True)
         p.add_argument('--device', default=None)
