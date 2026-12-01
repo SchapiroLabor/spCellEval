@@ -1,6 +1,6 @@
 """
 benchmark_io.py — Shared data access for the config-driven benchmark scripts
-(Eva, KRONOS, VirTues, KRONOS2, Stellar).
+(Eva, KRONOS, VirTues, KRONOS2, Stellar); load_config / fill_from_config are used by all methods.
 
 Expected dataset layout (<data_root> = .../<dataset>):
     <data_root>/markers.txt
@@ -28,7 +28,6 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import tifffile
 
 
 def load_config(config_path, dataset):
@@ -87,11 +86,13 @@ def find_segmentation(seg_dir, img_id):
 
 
 def read_image(img_path, channel_indices=None):
+    import tifffile  # imported here, so config-only users (load_config) do not need it
     img = tifffile.imread(str(img_path)).astype(np.float32)
     return img if channel_indices is None else img[channel_indices]
 
 
 def read_segmentation(seg_path):
+    import tifffile
     return tifffile.imread(str(seg_path)).astype(np.int32)
 
 

@@ -1,0 +1,20 @@
+{
+  "method": "flowsom",
+  "defaults": {
+    "iterations": 5,
+    "log": "off",
+    "transform": "none",
+    "cofactor": 5,
+    "normalization": false,
+    "subcluster_times": 0,
+    "subcluster_k": 2
+  },
+  "datasets": {
+    "cHL_2_MIBI": {
+      "flow_nclus": 12
+    },
+    "IMMUcan": {
+      "flow_nclus": 15
+    }
+  }
+}

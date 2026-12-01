@@ -14,11 +14,16 @@ script_dir <- dirname(normalizePath(
 ))
 utils_dir <- normalizePath(file.path(script_dir, "..", "utils"))
 source(file.path(utils_dir, "clustering_utils.R"))
+source(file.path(utils_dir, "config_io.R"))
 source(file.path(utils_dir, "fold_timer.R"))
 START <- Sys.time()  # fold_times.csv: the run is timed from here, after the library() calls
 
 #### Args ####
 parser <- ArgumentParser(description = "Cluster data with FlowSOM")
+parser$add_argument("--dataset", dest = "dataset", required = TRUE,
+                    help = "Dataset block of the config, e.g. IMMUcan")
+parser$add_argument("--config", dest = "config", default = file.path(script_dir, "flowsom.json"),
+                    help = "Method config with the defaults and per-dataset values; command-line values win")
 parser$add_argument("-i", "--input", dest = "input", required = TRUE,
                     help = "Path to input CSV file")
 parser$add_argument("-s", "--split_col_name", dest = "split_col_name", required = TRUE,
@@ -29,27 +34,28 @@ parser$add_argument("-o", "--output", dest = "output_path", required = TRUE,
                     help = "Path to output folder")
 parser$add_argument("-flow", "--flow_clusters", dest = "flow_nclus", type = "integer",
                     help = "Number of metaclusters for FlowSOM (default: number of cell types in cell_type)")
-parser$add_argument("-l", "--log", dest = "log", default = "off",
-                    choices = c("short", "long", "off"), help = "Logging level (default: off)")
-parser$add_argument("-it", "--iterations", dest = "iterations", type = "integer", default = 5,
-                    help = "Number of iterations (default: 5)")
+parser$add_argument("-l", "--log", dest = "log",
+                    choices = c("short", "long", "off"), help = "Logging level")
+parser$add_argument("-it", "--iterations", dest = "iterations", type = "integer",
+                    help = "Number of iterations")
 parser$add_argument("-p", "--PCA", dest = "PCA", action = "store_true",
                     help = "Cluster on the first 30 PCs instead of the markers (default: FALSE)")
 parser$add_argument("-ha", "--harmony", dest = "harmony", action = "store_true",
                     help = "Harmony integration on sample_id; on the PCs with -p, otherwise on the markers (default: FALSE)")
-parser$add_argument("-t", "--transform", dest = "transform", default = "none", choices = c("none", "log1p", "arcsinh"),
-                    help = "Transformation applied to the markers after normalization (default: none)")
-parser$add_argument("-cf", "--cofactor", dest = "cofactor", type = "double", default = 5,
-                    help = "Cofactor for arcsinh, i.e. arcsinh(x / cofactor) (default: 5)")
-parser$add_argument("-n", "--normalization", dest = "normalization", default = FALSE,
-                    help = "Row normalization before clustering (default: FALSE)")
-parser$add_argument("-sc", "--subcluster_times", dest = "subcluster_times", type = "integer", default = 0,
-                    help = "Number of recursive subclustering rounds applied to the metaclusters (default: 0 = off)")
-parser$add_argument("-sk", "--subcluster_k", dest = "subcluster_k", type = "integer", default = 2,
-                    help = "Number of metaclusters per subclustered metacluster (default: 2)")
+parser$add_argument("-t", "--transform", dest = "transform", choices = c("none", "log1p", "arcsinh"),
+                    help = "Transformation applied to the markers after normalization")
+parser$add_argument("-cf", "--cofactor", dest = "cofactor", type = "double",
+                    help = "Cofactor for arcsinh, i.e. arcsinh(x / cofactor)")
+parser$add_argument("-n", "--normalization", dest = "normalization",
+                    help = "Row normalization before clustering")
+parser$add_argument("-sc", "--subcluster_times", dest = "subcluster_times", type = "integer",
+                    help = "Number of recursive subclustering rounds applied to the metaclusters")
+parser$add_argument("-sk", "--subcluster_k", dest = "subcluster_k", type = "integer",
+                    help = "Number of metaclusters per subclustered metacluster")
 parser$add_argument("-sp", "--subcluster_purity", dest = "subcluster_purity", type = "double",
                     help = "Metaclusters whose majority cell_type fraction is >= this are not subclustered further, -sc is then the max depth. Uses the ground truth (oracle setting) (default: off)")
 args <- parser$parse_args()
+args <- fill_from_config(args, load_config(args$config, args$dataset))
 
 # Only cell_type (level3) is evaluated
 granularity <- c("level3" = "cell_type")

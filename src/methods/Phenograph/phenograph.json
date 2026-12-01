@@ -1,0 +1,17 @@
+{
+  "method": "phenograph",
+  "defaults": {
+    "k_phenograph": 50,
+    "iterations": 5,
+    "log": "off",
+    "transform": "none",
+    "cofactor": 5,
+    "normalization": false,
+    "subcluster_times": 0,
+    "subcluster_k": 25
+  },
+  "datasets": {
+    "cHL_2_MIBI": {},
+    "IMMUcan": {}
+  }
+}
