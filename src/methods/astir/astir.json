@@ -1,0 +1,23 @@
+{
+  "method": "astir",
+  "defaults": {
+    "device": "cuda",
+    "max_epochs": 50,
+    "n_init": 7,
+    "n_init_epochs": 10,
+    "delta_loss": 0.0001,
+    "learning_rate": 0.001,
+    "batch_size": 256,
+    "random_seed": 42,
+    "n_runs": 5,
+    "log1p": false
+  },
+  "datasets": {
+    "cHL_2_MIBI": {
+      "log1p": true
+    },
+    "IMMUcan": {
+      "batch_size": 1024
+    }
+  }
+}

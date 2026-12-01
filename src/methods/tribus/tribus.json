@@ -1,0 +1,23 @@
+{
+  "method": "tribus",
+  "defaults": {
+    "seed": 42,
+    "n_runs": 1,
+    "granularity_level": "level3",
+    "normalization": "z_score",
+    "tuning": "1",
+    "sigma": 1.0,
+    "learning_rate": 1.0,
+    "clustering_threshold": 100.0,
+    "undefined_threshold": 0.0005,
+    "other_threshold": 0.4,
+    "depth": 3,
+    "log1p": false
+  },
+  "datasets": {
+    "cHL_2_MIBI": {
+      "log1p": true
+    },
+    "IMMUcan": {}
+  }
+}

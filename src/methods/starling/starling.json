@@ -1,0 +1,23 @@
+{
+  "method": "starling",
+  "defaults": {
+    "seed": 42,
+    "n_runs": 1,
+    "exclude_markers": [],
+    "cofactor": 5.0,
+    "initial_clustering": "KM",
+    "k_cluster": 30,
+    "dist_option": "T",
+    "singlet_prop": 0.6,
+    "model_cell_size": "Y",
+    "cell_size_col_name": "area",
+    "model_regularizer": 1,
+    "lr": 0.001,
+    "subcluster_times": 0,
+    "subcluster_min_cells": 10
+  },
+  "datasets": {
+    "cHL_2_MIBI": {},
+    "IMMUcan": {}
+  }
+}
