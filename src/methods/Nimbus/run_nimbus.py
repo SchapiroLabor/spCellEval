@@ -160,7 +160,7 @@ def main():
 if __name__ == "__main__":
     main()
 
-#example usage: python3 nimbus.py -i /Volumes/Gut_Project/pheno_benchmark/Maps_data/cHL_2_MIBI/raw_image -o /Users/margotchazotte/Documents/uni/PhD/pheno_benchmark/chl2 -s /Volumes/Gut_Project/pheno_benchmark/Maps_data/cHL_2_MIBI/segmentation/masks -m CD163 CD11c CD28 -l long --mask_type tif -it 1
+#example usage: python3 run_nimbus.py -i /Volumes/Gut_Project/pheno_benchmark/Maps_data/cHL_2_MIBI/raw_image -o /Users/margotchazotte/Documents/uni/PhD/pheno_benchmark/chl2 -s /Volumes/Gut_Project/pheno_benchmark/Maps_data/cHL_2_MIBI/segmentation/masks -m CD163 CD11c CD28 -l long --mask_type tif -it 1
 #immucan markers:
 #MPO SMA CD16 CD38 HLADR CD27 CD15 CD45RA CD163 B2M CD20 CD68 Ido1 CD3 LAG3 CD11c PD1 PDGFRb CD7 GrzB PDL1 TCF7 CD45RO FOXP3 ICOS CD8a CarbonicAnhydrase CD33 Ki67 VISTA CD40 CD4 CD14 Ecad CD303 CD206 cleavedPARP ## nuclear: HistoneH3
 #chl2 markers:
