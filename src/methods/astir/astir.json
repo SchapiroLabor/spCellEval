@@ -14,6 +14,7 @@
   },
   "datasets": {
     "cHL_2_MIBI": {
+      "scaling": 1000,
       "log1p": true
     },
     "IMMUcan": {

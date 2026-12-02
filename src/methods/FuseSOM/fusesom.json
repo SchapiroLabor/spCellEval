@@ -11,9 +11,11 @@
   },
   "datasets": {
     "cHL_2_MIBI": {
+      "exclude_markers": ["dsDNA", "Histone H3"],
       "fuse_clusters": 12
     },
     "IMMUcan": {
+      "exclude_markers": ["HistoneH3", "DNA1", "DNA2"],
       "fuse_clusters": 15
     }
   }

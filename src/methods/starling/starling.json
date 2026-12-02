@@ -5,8 +5,8 @@
     "n_runs": 1,
     "exclude_markers": [],
     "cofactor": 5.0,
-    "initial_clustering": "KM",
-    "k_cluster": 30,
+    "initial_clustering": "PG",
+    "k_cluster": 10,
     "dist_option": "T",
     "singlet_prop": 0.6,
     "model_cell_size": "Y",
@@ -17,7 +17,11 @@
     "subcluster_min_cells": 10
   },
   "datasets": {
-    "cHL_2_MIBI": {},
-    "IMMUcan": {}
+    "cHL_2_MIBI": {
+      "exclude_markers": ["dsDNA", "Histone H3"]
+    },
+    "IMMUcan": {
+      "exclude_markers": ["HistoneH3", "DNA1", "DNA2"]
+    }
   }
 }

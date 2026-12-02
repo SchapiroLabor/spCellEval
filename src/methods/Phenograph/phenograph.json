@@ -11,7 +11,11 @@
     "subcluster_k": 25
   },
   "datasets": {
-    "cHL_2_MIBI": {},
-    "IMMUcan": {}
+    "cHL_2_MIBI": {
+      "exclude_markers": ["dsDNA", "Histone H3"]
+    },
+    "IMMUcan": {
+      "exclude_markers": ["HistoneH3", "DNA1", "DNA2"]
+    }
   }
 }

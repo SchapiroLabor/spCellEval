@@ -11,9 +11,11 @@
   },
   "datasets": {
     "cHL_2_MIBI": {
+      "exclude_markers": ["dsDNA", "Histone H3"],
       "flow_nclus": 12
     },
     "IMMUcan": {
+      "exclude_markers": ["HistoneH3", "DNA1", "DNA2"],
       "flow_nclus": 15
     }
   }
