@@ -26,7 +26,6 @@ Usage
 -----
 python src/methods/CellSighter/run_cellsighter.py {prepare,train,predict} \\
     --dataset-path    <data>/IMMUcan \\
-    --config          src/methods/configs/cellsighter.json \\
     --cellsighter-dir <KerenLab/CellSighter checkout> \\
     --output-dir      <results>/IMMUcan/cellsighter \\
     [--fold 0 --run 0 --device cuda:0]
@@ -162,7 +161,8 @@ def build_parser():
     parser.add_argument('mode', choices=['prepare', 'train', 'predict'])
     parser.add_argument('--dataset-path', required=True,
                         help='Dataset directory (markers.txt, quantification/, raw_images/, segmentation/)')
-    parser.add_argument('--config', required=True, help='Path to cellsighter.json')
+    parser.add_argument('--config', default=str(Path(__file__).with_name('cellsighter.json')),
+                        help='Method config with the defaults and per-dataset values; command-line values win')
     parser.add_argument('--output-dir', required=True)
     parser.add_argument('--cellsighter-dir', default=None, help='KerenLab/CellSighter checkout (train, predict)')
     parser.add_argument('--folds-dir', default=None,
