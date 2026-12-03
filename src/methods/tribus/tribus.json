@@ -1,0 +1,27 @@
+{
+  "method": "tribus",
+  "defaults": {
+    "seed": 42,
+    "n_runs": 1,
+    "granularity_level": "level3",
+    "normalization": "z_score",
+    "tuning": "1",
+    "sigma": 1.0,
+    "learning_rate": 1.0,
+    "clustering_threshold": 100.0,
+    "undefined_threshold": 0.0005,
+    "other_threshold": 0.4,
+    "depth": 3,
+    "log1p": false
+  },
+  "datasets": {
+    "cHL_2_MIBI": {
+      "scaling": 1000,
+      "columns_to_use": "CD30,CD153 (CD30L),CD56,CD8,CD3,CD4,FoxP3,CD20,CD11c,CD15,CD68,CD163",
+      "log1p": true
+    },
+    "IMMUcan": {
+      "columns_to_use": "Ecad,CD68,SMA,FOXP3,CD8a,CD4,CD3,CD20,CD7,CD38,HLADR,CD15,CD163,CD11c,CD303,CD206,MPO,PDGFRb"
+    }
+  }
+}

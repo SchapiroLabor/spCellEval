@@ -1,0 +1,12 @@
+{
+  "method": "tacit",
+  "defaults": {
+    "iterations": 5,
+    "r": 10,
+    "p": 10
+  },
+  "datasets": {
+    "cHL_2_MIBI": {},
+    "IMMUcan": {}
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "method": "nimbus",
+  "defaults": {
+    "input_type": "single",
+    "mask_type": "tiff",
+    "image_suffix": "tiff",
+    "iterations": 5,
+    "log": "off",
+    "remove_str": "None",
+    "exclude_markers": [],
+    "resolution": 1.0,
+    "subcluster_times": 0,
+    "subcluster_min_cells": 20,
+    "subcluster_resolution": 0.8,
+    "k_phenograph": [40],
+    "normalization": false
+  },
+  "datasets": {
+    "cHL_2_MIBI": {
+      "mpp": 0.78,
+      "markers": ["CD45", "CD20", "pSLP-76", "SLP-76", "anti-H2AX (pS139)", "CD163", "CD45RO", "CD28",
+                  "CD153 (CD30L)", "Lag3", "CD4", "CD11c", "CD56", "FoxP3", "GATA3", "Granzyme B", "PD-L1",
+                  "CD16", "Ki-67", "PD-1", "Pax-5", "Tox", "CD161", "CD68", "B2-Microglobulin", "CD8", "CD3",
+                  "HLA1", "CD15", "Tbet", "CD14", "CD123", "CXCR5", "CD45RA", "HLA-DR", "CD57", "IL-10",
+                  "CD30", "TIM3", "RORgT", "TCRgd", "CD86", "CD25", "Na-K ATPase"],
+      "fuse_clusters": [12],
+      "flow_nclus": 12,
+      "remove_str": ".csv"
+    },
+    "IMMUcan": {
+      "mpp": 1.0,
+      "markers": ["MPO", "SMA", "CD16", "CD38", "HLADR", "CD27", "CD15", "CD45RA", "CD163", "B2M", "CD20",
+                  "CD68", "Ido1", "CD3", "LAG3", "CD11c", "PD1", "PDGFRb", "CD7", "GrzB", "PDL1", "TCF7",
+                  "CD45RO", "FOXP3", "ICOS", "CD8a", "CarbonicAnhydrase", "CD33", "Ki67", "VISTA", "CD40",
+                  "CD4", "CD14", "Ecad", "CD303", "CD206", "cleavedPARP"],
+      "fuse_clusters": [15],
+      "flow_nclus": 15
+    }
+  }
+}

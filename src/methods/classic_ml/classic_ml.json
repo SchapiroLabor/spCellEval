@@ -1,0 +1,15 @@
+{
+  "method": "classic_ml",
+  "defaults": {
+    "kfold_method": "StratifiedGroupKFold",
+    "granularity_level": "level3",
+    "random_state": 42,
+    "n_jobs_model": -1,
+    "verbose": 2,
+    "scaling": "Yes"
+  },
+  "datasets": {
+    "cHL_2_MIBI": {},
+    "IMMUcan": {}
+  }
+}

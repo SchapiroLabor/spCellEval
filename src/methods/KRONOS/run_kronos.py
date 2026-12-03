@@ -17,7 +17,7 @@ layout are shared with the other foundation-model methods
 predictions CSVs have no emb_* columns: with n_markers x 384 dimensions they
 would be ~36x larger, so the embeddings are kept once, in
 embeddings/all_cell_features.npy. Dataset-specific
-settings (marker exclusions, KRONOS name mappings) live in configs/kronos.json,
+settings (marker exclusions, KRONOS name mappings) live in kronos.json next to this script,
 keyed by the dataset directory name.
 
 Modes
@@ -31,7 +31,6 @@ Usage
 -----
 python run_kronos.py all \\
     --dataset-path <data>/IMMUcan \\
-    --config       src/methods/configs/kronos.json \\
     --kronos-dir   <KRONOS repo> \\
     --marker-meta  <KRONOS repo>/model_assets/marker_metadata.csv \\
     --output-dir   <results>/IMMUcan/kronos \\
@@ -240,7 +239,8 @@ def build_parser():
         p = sub.add_parser(mode, help=help_text, formatter_class=argparse.ArgumentDefaultsHelpFormatter)
         p.add_argument('--dataset-path', required=True,
                        help='Dataset directory (markers.txt, quantification/, raw_images/, segmentation/)')
-        p.add_argument('--config', required=True, help='Path to kronos.json')
+        p.add_argument('--config', default=str(Path(__file__).with_name('kronos.json')),
+                       help='Method config with the defaults and per-dataset values; command-line values win')
         p.add_argument('--kronos-dir', required=True, help='KRONOS repo directory (contains kronos/)')
         p.add_argument('--marker-meta', required=True, help='marker_metadata.csv from MahmoodLab/kronos')
         p.add_argument('--output-dir', required=True)

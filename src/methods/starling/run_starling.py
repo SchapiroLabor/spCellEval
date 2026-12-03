@@ -17,6 +17,7 @@ from sklearn.cluster import KMeans
 from sklearn.mixture import GaussianMixture
 from utils.greedy_f1_utils import greedy_f1_score, cluster_purity, purity_suffix
 from utils.fold_timer import FoldTimer
+from utils.benchmark_io import fill_from_config, load_config
 
 START = time.perf_counter()  # fold_times.csv: the run is timed from here, after the package imports
 
@@ -157,6 +158,9 @@ def run_starling(
 
 def main():
     parser = argparse.ArgumentParser(description="Run starling on datasets")
+    parser.add_argument("--dataset", required=True, help="Dataset block of the config, e.g. IMMUcan")
+    parser.add_argument("--config", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "starling.json"),
+                        help="Method config with the defaults and per-dataset values; command-line values win")
 
     parser.add_argument(
         "--dataset_path",
@@ -166,7 +170,6 @@ def main():
     parser.add_argument(
         "--seed",
         type=int,
-        default=42,
         help="Random seed for reproducibility",
     )
     parser.add_argument(
@@ -178,7 +181,6 @@ def main():
         "--exclude_markers",
         type=str,
         nargs="+",
-        default=[],
         help="Marker names to exclude from clustering (e.g. DAPI)",
     )
     parser.add_argument(
@@ -186,18 +188,15 @@ def main():
         type=str,
         help="Transformation to apply to the dataset",
         choices=["log1p", "arcsinh"],
-        default=None,
     )
     parser.add_argument(
         "--cofactor",
         type=float,
-        default=5.0,
-        help="Cofactor for arcsinh, i.e. arcsinh(x / cofactor) (default: 5)",
+        help="Cofactor for arcsinh, i.e. arcsinh(x / cofactor)",
     )
     parser.add_argument(
         "--scaling",
         type=float,
-        default=None,
         help="Scaling factor to apply to the dataset after transformation",
     )
     parser.add_argument(
@@ -205,57 +204,48 @@ def main():
         type=str,
         help="Initial clustering method to use",
         choices=["KM", "GMM", "PG"],
-        default="KM",
     )
     parser.add_argument(
         "--k_cluster",
         type=int,
         help="Number of clusters for the initial clustering",
-        default=10,
     )
     parser.add_argument(
         "--dist_option",
         type=str,
         help="dist_option param of starling",
         choices=["T", "N"],
-        default="T",
     )
     parser.add_argument(
         "--singlet_prop",
         type=float,
         help="Proportion of segmentation error free cells",
-        default=0.6,
     )
     parser.add_argument(
         "--model_cell_size",
         type=str,
         help="Model cell size parameter",
         choices=["Y", "N"],
-        default="Y",
     )
     parser.add_argument(
         "--cell_size_col_name",
         type=str,
         help="Column name for cell size information",
-        default="area",
     )
     parser.add_argument(
         "--model_regularizer",
         type=int,
         help="Model regularizer parameter",
-        default=1,
     )
     parser.add_argument(
         "--lr",
         type=float,
         help="Learning rate for ADAM optimizer",
-        default=0.001,
     )
     parser.add_argument(
         "--n_runs",
         type=int,
         help="Number of runs performed by starling",
-        default=1,
     )
     parser.add_argument(
         "--output_path",
@@ -265,29 +255,26 @@ def main():
     parser.add_argument(
         "--subcluster_times",
         type=int,
-        default=0,
-        help="Number of recursive subclustering rounds applied to the initial clusters before starling (default: 0 = off)",
+        help="Number of recursive subclustering rounds applied to the initial clusters before starling",
     )
     parser.add_argument(
         "--subcluster_min_cells",
         type=int,
-        default=10,
-        help="Minimal number of cells an initial cluster needs to be subclustered; for PG always at least subcluster_k + 1 (default: 10)",
+        help="Minimal number of cells an initial cluster needs to be subclustered; for PG always at least subcluster_k + 1",
     )
     parser.add_argument(
         "--subcluster_k",
         type=int,
-        default=None,
-        help="KM/GMM: number of subclusters per cluster (default: 2); PG: PhenoGraph k for subclustering, larger k gives fewer subclusters (default: 30)",
+        help="KM/GMM: number of subclusters per cluster (if not set: 2); PG: PhenoGraph k for subclustering, larger k gives fewer subclusters (if not set: 30)",
     )
     parser.add_argument(
         "--subcluster_purity",
         type=float,
-        default=None,
         help="Initial clusters whose majority cell_type fraction is >= this are not subclustered further, subcluster_times is then the max depth. Uses the ground truth (oracle setting) (default: None = off)",
     )
 
     args = parser.parse_args()
+    fill_from_config(args, load_config(args.config, args.dataset))
     run_starling(
         dataset_path=args.dataset_path,
         seed=args.seed,

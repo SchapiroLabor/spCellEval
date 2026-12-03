@@ -18,31 +18,34 @@ from celllens.datasets import LENS_Dataset
 from celllens.celllens import CellLENS
 from utils.greedy_f1_utils import greedy_f1_score
 from utils.fold_timer import FoldTimer
+from utils.benchmark_io import fill_from_config, load_config
 warnings.filterwarnings('ignore')
 
 START = time.perf_counter()  # fold_times.csv: the run is timed from here, after the package imports
 
 #Parse arguments from command line
 parser = argparse.ArgumentParser(description='CellLENS (Lite or Full) with greedy assignment.')
+parser.add_argument("--dataset", required=True, help="Dataset block of the config, e.g. IMMUcan")
+parser.add_argument("--config", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "celllens.json"),
+                    help="Method config with the defaults and per-dataset values; command-line values win")
 parser.add_argument('-mo', '--mode', dest='mode', required=True, choices=['lite', 'full'], help='lite: markers + cell locations; full: additionally a CNN on per-cell image crops')
 parser.add_argument('-i', '--input', dest='input', type=str, required=True, help='Path to input quantification CSV file')
 parser.add_argument('-o', '--output', dest='output_path', type=str, required=True, help='Path to output folder (usually ends with dataset name). Do not put a slash in the end!')
 parser.add_argument('-s', '--split_col_name', dest='split_col_name', type=str, required=True, help='First non-marker column; all columns before it are used as markers (e.g. cell_id)')
-parser.add_argument('-e', '--exclude_markers', dest='exclude_markers', nargs='+', default=[], help='Marker names to exclude (e.g. DAPI)')
-parser.add_argument('-ic', '--image_col', dest='image_col', type=str, default='sample_id', help='Column with the image of each cell; the image file is <value without extension><image_ext> (default: sample_id)')
-parser.add_argument('-nc', '--init_n_clusters', dest='init_n_clusters', type=int, default=10, help='Number of initial Leiden clusters on the markers (CellLENS searches the resolution), recommended 8-15 (default: 10)')
+parser.add_argument('-e', '--exclude_markers', dest='exclude_markers', nargs='+', help='Marker names to exclude (e.g. DAPI)')
+parser.add_argument('-ic', '--image_col', dest='image_col', type=str, help='Column with the image of each cell; the image file is <value without extension><image_ext>')
+parser.add_argument('-nc', '--init_n_clusters', dest='init_n_clusters', type=int, help='Number of initial Leiden clusters on the markers (CellLENS searches the resolution), recommended 8-15')
 parser.add_argument('-pi', '--path2img', dest='path2img', type=str, help='full only: folder with one (2, H, W) nuclear/membrane max projection per image')
-parser.add_argument('-ie', '--image_ext', dest='image_ext', type=str, default='.tiff', help='full only: file extension of the images (default: .tiff)')
+parser.add_argument('-ie', '--image_ext', dest='image_ext', type=str, help='full only: file extension of the images')
 parser.add_argument('-pc', '--path2crops', dest='path2crops', type=str, help='full only: folder for the per-cell crops (2 x crop_px^2 bytes per cell, e.g. 20 KB for 100 um at 1 um/pixel); reused if it holds one crop per cell made with the same crop size and truncation')
 parser.add_argument('-ps', '--pixel_size', dest='pixel_size', type=float, help='full only: physical pixel size of the images in um/pixel (e.g. 1.0 for IMC)')
-parser.add_argument('-cu', '--crop_um', dest='crop_um', type=float, default=100, help='full only: physical side length of the per-cell crops in um; CellLENS recommends 50-200 um, its tutorials use ~100 um (default: 100)')
-parser.add_argument('-tr', '--truncation', dest='truncation', type=float, default=0.9, help='full only: quantile used to binarize each channel, computed per image (default: 0.9)')
-parser.add_argument('-ce', '--cnn_epochs', dest='cnn_epochs', type=int, default=200, help='full only: training epochs of the LENS-CNN (default: 200)')
-parser.add_argument('-ge', '--gnn_epochs', dest='gnn_epochs', type=int, default=5000, help='Training epochs of each of the 5 LENS-GNN rounds (default: 5000)')
-parser.add_argument('-it', '--iterations', dest='iterations', type=int, default=5, help='Number of iterations to run (default: 5)')
-parser.add_argument('-sd', '--seed', dest='seed', type=int, default=0, help='Random seed, iteration i uses seed + i (default: 0)')
-parser.add_argument('-l', '--log', dest='log', default='off', choices=['short', 'long', 'off'], help='Logging level: short, long, or off (default: off)')
-args = parser.parse_args()
+parser.add_argument('-cu', '--crop_um', dest='crop_um', type=float, help='full only: physical side length of the per-cell crops in um; CellLENS recommends 50-200 um, its tutorials use ~100 um')
+parser.add_argument('-tr', '--truncation', dest='truncation', type=float, help='full only: quantile used to binarize each channel, computed per image')
+parser.add_argument('-ce', '--cnn_epochs', dest='cnn_epochs', type=int, help='full only: training epochs of the LENS-CNN')
+parser.add_argument('-ge', '--gnn_epochs', dest='gnn_epochs', type=int, help='Training epochs of each of the 5 LENS-GNN rounds')
+parser.add_argument('-it', '--iterations', dest='iterations', type=int, help='Number of iterations to run')
+parser.add_argument('-sd', '--seed', dest='seed', type=int, help='Random seed, iteration i uses seed + i')
+parser.add_argument('-l', '--log', dest='log', choices=['short', 'long', 'off'], help='Logging level: short, long, or off')
 
 # CellLENS parameters as used in the previous CellLENS run scripts
 CROP_SIZE = 512  # the LENS-CNN architecture only works with 512 x 512 crops
@@ -244,6 +247,8 @@ def celllens_with_greedy(df, features_list, stitched, mode, iterations, output_p
     timer.write(f'{method_dir}/level3')
 
 def main():
+    args = parser.parse_args()
+    fill_from_config(args, load_config(args.config, args.dataset))
     if args.mode == 'full' and (args.path2img is None or args.path2crops is None or args.pixel_size is None):
         parser.error('--mode full needs --path2img, --path2crops and --pixel_size')
     if args.log != 'off':
@@ -263,7 +268,8 @@ if __name__ == "__main__":
     main()
 
 #example usage (cHL_2_MIBI, full):
-#python3 run_celllens.py -mo full -i .../cHL_2_MIBI_quantification.csv -o .../results/cHL_2_MIBI -s cell_id -e dsDNA "Histone H3" \
-#    -pi .../cHL_2_MIBI/raw_images/max_projection -pc .../crops/cHL_2_MIBI -ps <um per pixel> -l long
+#python3 run_celllens.py --dataset cHL_2_MIBI -mo full -i .../cHL_2_MIBI_quantification.csv -o .../results/cHL_2_MIBI -s cell_id \
+#    -pi .../cHL_2_MIBI/raw_images/max_projection -pc .../crops/cHL_2_MIBI -l long
 #example usage (IMMUcan, lite):
-#python3 run_celllens.py -mo lite -i .../IMMUcan_quantification.csv -o .../results/IMMUcan -s image -e HistoneH3 DNA1 DNA2 -ic image
+#python3 run_celllens.py --dataset IMMUcan -mo lite -i .../IMMUcan_quantification.csv -o .../results/IMMUcan -s image
+#(excluded markers, image column and pixel size per dataset: celllens.json)

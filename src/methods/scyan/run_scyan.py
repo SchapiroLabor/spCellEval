@@ -15,6 +15,7 @@ import sys
 import time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'utils'))
 from fold_timer import FoldTimer
+from benchmark_io import fill_from_config, load_config
 
 START = time.perf_counter()  # fold_times.csv: the run is timed from here, after the package imports
 
@@ -115,6 +116,9 @@ def run_scyan(
 
 def main():
     parser = argparse.ArgumentParser(description="Run SCyan on datasets")
+    parser.add_argument("--dataset", required=True, help="Dataset block of the config, e.g. IMMUcan")
+    parser.add_argument("--config", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "scyan.json"),
+                        help="Method config with the defaults and per-dataset values; command-line values win")
 
     parser.add_argument(
         "--dataset_path",
@@ -124,20 +128,17 @@ def main():
     parser.add_argument(
         "--seed",
         type=int,
-        default=42,
         help="Random seed for reproducibility",
     )
     parser.add_argument(
         "--n_runs",
         type=int,
-        default=1,
         help="Number of runs runs performed by SCyan",
     )
 
     parser.add_argument(
         "--granularity_level",
         type=str,
-        default="level3",
         choices=["level1", "level2", "level3"],
         help="Granularity level for the dataset on which predictions are made",
     )
@@ -145,7 +146,6 @@ def main():
         "--remove_columns",
         type=str,
         help="Comma-separated list of columns to remove from the dataset (e.g., 'col1,col2,col3')",
-        default=None,
     )
     parser.add_argument(
         "--remove_cell_types",
@@ -155,7 +155,7 @@ def main():
     parser.add_argument(
         "--preprocess",
         action="store_true",
-        help="Whether to preprocess the dataset. Default is False",
+        help="Whether to preprocess the dataset",
     )
     parser.add_argument(
         "--decision_matrix_path",
@@ -170,53 +170,49 @@ def main():
     parser.add_argument(
         "--scaling",
         type=float,
-        default=None,
         help="Scaling factor for the dataset",
     )
     parser.add_argument(
         "--log1p",
         action="store_true",
-        help="Whether to apply log1p transformation to the dataset. Default is False",
+        default=None,
+        help="Whether to apply log1p transformation to the dataset",
     )
     parser.add_argument(
         "--accelerator",
         type=str,
-        default="cpu",
         choices=["cpu", "gpu", "tpu", "hpu", "auto"],
-        help="Accelerator to use for training. Default is 'cpu'",
+        help="Accelerator to use for training",
     )
     parser.add_argument(
-        "--batch_key", type=str, help="Column name for batch key", default=None
+        "--batch_key", type=str, help="Column name for batch key"
     )
     parser.add_argument(
         "--prior_std",
         type=float,
-        default=0.3,
         help="prior_std parameter for scyan",
     )
     parser.add_argument(
         "--patience",
         type=int,
-        default=10,
         help="patience parameter for scyan",
     )
     parser.add_argument(
         "--temperature",
         type=float,
-        default=0.5,
         help="Temperature to favor small populations",
     )
     parser.add_argument(
         "--remove_result_cell_types",
         type=str,
         help="Comma-separated list of cell types to remove from the predictions and groundtruth dataset after the predictions are made (e.g., celltype1,celltype2)",
-        default=None,
     )
     parser.add_argument(
         "--output_path", type=str, help="Path to save the predictions CSV file"
     )
 
     args = parser.parse_args()
+    fill_from_config(args, load_config(args.config, args.dataset))
 
     run_scyan(
         dataset_path=args.dataset_path,
