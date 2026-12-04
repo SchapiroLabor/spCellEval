@@ -6,7 +6,7 @@ and float (with step, optional) or "hyperparameter": ["str", ["item1","item2",..
 The optimization criterion is the macro F1 score. 
 
 Usage:
-    optuna_early.py -m <method> -p <par_path> -o <out_path> [-load_if_exists]
+    optuna_early.py -m <method> -p <par_path> -o <out_path> [-l]
     optuna_early.py --help
 
 Options:
@@ -16,7 +16,7 @@ Options:
     -o <out_path> --output=<out_path>                   Where to output the optuna results.
     -l --load_if_exists                                 Whether to load a study that already exists (if it doesn't exist True/False behave identically)
 
-"""
+""" 
 
 import optuna
 from optuna.samplers import TPESampler
@@ -34,7 +34,7 @@ arguments = docopt(__doc__)
 
 
 #Select output location
-sys.path.append(str(Path(__file__).resolve().parent.parent))
+sys.path.append(str(Path(__file__).resolve().parent.parent.parent))
 base_path = (Path(__file__).resolve().parent)
 src_path = base_path.parent
 
@@ -42,12 +42,14 @@ src_path = base_path.parent
 #Parameters
 assert arguments["--method"], "No method was selected."
 METHOD = arguments["--method"]
-PARAMETER_PATH = arguments["--parameters"] if arguments["--parameters"] else os.path.join(cwd, "parameters.json")
+PARAMETER_PATH = arguments["--parameters"] if arguments["--parameters"] else (base_path / "parameters/parameters.json")
 assert os.path.isfile(PARAMETER_PATH), "The path to the parameter file is wrong/missing."
-OUTPUT_PATH = arguments["--output"] if arguments["--output"] else os.path.join(cwd, "Optuna_Output")
+OUTPUT_PATH = arguments["--output"] if arguments["--output"] else (base_path / "Optuna_Output")
 if not os.path.isdir(OUTPUT_PATH):
-    os.mkdir(OUTPUT_PATH)
+    os.makedirs(OUTPUT_PATH, exist_ok=True)
     print("Warning: Output directory did not exist. It was created.")
+if not os.path.isdir(Path(OUTPUT_PATH, "optuna_output")):
+    os.makedirs(Path(OUTPUT_PATH, "optuna_output"))
 LOAD_IF_EXISTS = arguments["--load_if_exists"]
 
 
@@ -268,9 +270,9 @@ else:
     dataset_name = "unknown_dataset"
 
 #Make directory to save prediction.csv files produced by the methods
-prediction_path = Path(OUTPUT_PATH, f"{METHOD}/{dataset}")
+prediction_path = Path(OUTPUT_PATH, f"{METHOD}/{dataset_name}")
 if not os.path.isdir(prediction_path):
-    os.mkdir(prediction_path)
+    os.makedirs(prediction_path)
 
 #Empty the method directory to avoid recycling old prediction files
 for item in prediction_path.iterdir():
@@ -293,7 +295,7 @@ else:
 #Create and run study object
 study = optuna.create_study(
     study_name=f"study_{METHOD}_{dataset_name}.db",
-    storage=f"sqlite:///{OUTPUT_PATH}.db",
+    storage=f"sqlite:///{OUTPUT_PATH}/optuna_study_files.db",
     direction="maximize",
     load_if_exists=LOAD_IF_EXISTS,
     sampler=TPESampler(n_startup_trials=20, seed=42, multivariate=True))
@@ -302,4 +304,4 @@ study.optimize(lambda trial: objective(trial, METHOD, prediction_path, par, opt_
 
 #Get a dataframe with all trials and param values and save. This is redundant with the studies .db file. But better to have doubles in case. 
 result_df = study.trials_dataframe()
-result_df.to_csv(os.path.join(OUTPUT_PATH, f"study_{METHOD}_{dataset_name}_{(time.asctime()).replace(' ', '_')}.csv"))
+result_df.to_csv(os.path.join(OUTPUT_PATH, "optuna_output", f"study_{METHOD}_{dataset_name}_{(time.asctime()).replace(' ', '_')}.csv"))

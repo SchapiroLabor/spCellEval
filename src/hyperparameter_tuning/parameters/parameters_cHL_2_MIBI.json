@@ -67,7 +67,7 @@
     "scyan": {
         "dataset_path": "/gpfs/lsdf02/sd22c003/phenotyping_benchmark/datasets/cHL_2_MIBI/quantification/processed/cHL_2_MIBI_quantification.csv",
         "seed": 42,
-        "n_runs": 3,
+        "n_runs": 1,
         "granularity_level": "level3",
         "remove_columns": null,
         "remove_cell_types": null,
@@ -79,7 +79,7 @@
         "preprocess": true,
         "output_path": "/gpfs/bwfor/work/ws/hd_ki340-benchmark/output/scyan_output",
         "optimize": {"prior_std": ["float", 0.10, 2, 0.1], "patience":["int",1,15], "temperature":["float", 0.10, 5.0, 0.1], "scaling":["int", 1, 1000], "log1p":["cat", [true, false]]},
-        "optuna_n_trials": 200
+        "optuna_n_trials": 2
     },
 
     "starling": {
