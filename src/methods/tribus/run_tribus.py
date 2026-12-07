@@ -9,6 +9,7 @@ import argparse
 import time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'utils'))
 from fold_timer import FoldTimer
+from benchmark_io import fill_from_config, load_config
 
 START = time.perf_counter()  # fold_times.csv: the run is timed from here, after the package imports
 
@@ -71,27 +72,31 @@ def run_tribus(dataset_path, seed, n_runs, seed_stability_mode, granularity_leve
 
 def main():
     parser = argparse.ArgumentParser(description="Run Tribus on datasets")
+    parser.add_argument("--dataset", required=True, help="Dataset block of the config, e.g. IMMUcan")
+    parser.add_argument("--config", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "tribus.json"),
+                        help="Method config with the defaults and per-dataset values; command-line values win")
     parser.add_argument("--dataset_path", type=str, required=True, help="Path to the dataset")
-    parser.add_argument("--seed", type=int, default=42, help="Random seed for reproducibility. If n_runs > 1, the seed will be incremented by the run number")
-    parser.add_argument("--n_runs", type=int, default=1, help="Number of runs")
+    parser.add_argument("--seed", type=int, help="Random seed for reproducibility. If n_runs > 1, the seed will be incremented by the run number")
+    parser.add_argument("--n_runs", type=int, help="Number of runs")
     parser.add_argument("--seed_stability_mode", action='store_true', help="If set, the seed will be incremented by the run number for each run")
-    parser.add_argument("--granularity_level", type=str, default='level3', help="Granularity level for cell types")
-    parser.add_argument("--columns_to_use", type=str, default='gene1,gene2,gene3', help="Columns to use for tribus celltyping. Comma separated")
-    parser.add_argument("--remove_cell_types", type=str, default=None, help="Cell types to remove from the dataset before running tribus, Comma separated")
+    parser.add_argument("--granularity_level", type=str, help="Granularity level for cell types")
+    parser.add_argument("--columns_to_use", type=str, help="Columns to use for tribus celltyping. Comma separated")
+    parser.add_argument("--remove_cell_types", type=str, help="Cell types to remove from the dataset before running tribus, Comma separated")
     parser.add_argument("--decision_matrix_path", type=str, required=True, help="Path to the decision matrix")
-    parser.add_argument("--scaling", type=int, default=None, help="Scaling factor for the data")
-    parser.add_argument("--log1p", action='store_true', help="Apply log1p transformation to the data")
-    parser.add_argument("--normalization", type=str, default=None, choices=['z_score'], help="Normalization method")
-    parser.add_argument("--tuning", type=str, default=None, help='If hyperparameter tuning is needed, set to 1 default is 0')
-    parser.add_argument("--sigma", type=float, default=1.0, help="Sigma. If tuning is performed, this value will be estimated automatically")
-    parser.add_argument("--learning_rate", type=float, default=1.0, help="Learning rate. If tuning is performed, this value will be estimated automatically")
-    parser.add_argument("--clustering_threshold", type=float, default=100.0, help="Clustering threshold")
-    parser.add_argument("--undefined_threshold", type=float, default=0.0005, help="Undefined threshold")
-    parser.add_argument("--other_threshold", type=float, default=0.4, help="Other threshold")
-    parser.add_argument("--depth", type=int, default=3, help="Depth of the decision matrix")
-    parser.add_argument("--remove_result_cell_types", type=str, default=None, help="Cell types to remove from the result, Comma separated")
+    parser.add_argument("--scaling", type=int, help="Scaling factor for the data")
+    parser.add_argument("--log1p", action="store_true", default=None, help="Apply log1p transformation to the data")
+    parser.add_argument("--normalization", type=str, choices=['z_score'], help="Normalization method")
+    parser.add_argument("--tuning", type=str, help='If hyperparameter tuning is needed, set to 1 default is 0')
+    parser.add_argument("--sigma", type=float, help="Sigma. If tuning is performed, this value will be estimated automatically")
+    parser.add_argument("--learning_rate", type=float, help="Learning rate. If tuning is performed, this value will be estimated automatically")
+    parser.add_argument("--clustering_threshold", type=float, help="Clustering threshold")
+    parser.add_argument("--undefined_threshold", type=float, help="Undefined threshold")
+    parser.add_argument("--other_threshold", type=float, help="Other threshold")
+    parser.add_argument("--depth", type=int, help="Depth of the decision matrix")
+    parser.add_argument("--remove_result_cell_types", type=str, help="Cell types to remove from the result, Comma separated")
     parser.add_argument("--output_path", type=str, required=True, help="Path to save the results")
     args = parser.parse_args()
+    fill_from_config(args, load_config(args.config, args.dataset))
 
     run_tribus(
         dataset_path=args.dataset_path,

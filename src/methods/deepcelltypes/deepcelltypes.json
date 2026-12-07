@@ -1,0 +1,18 @@
+{
+  "method": "deepcelltypes",
+  "defaults": {
+    "model_name": "deepcell-types_2025-06-09",
+    "device": "cuda",
+    "num_data_loader_threads": 4,
+    "n_runs": 1,
+    "seed": 42
+  },
+  "datasets": {
+    "cHL_2_MIBI": {
+      "mpp": 0.78
+    },
+    "IMMUcan": {
+      "mpp": 1.0
+    }
+  }
+}

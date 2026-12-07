@@ -14,28 +14,31 @@ import logging
 import time
 import argparse
 from utils.fold_timer import FoldTimer
+from utils.benchmark_io import fill_from_config, load_config
 
 START = time.perf_counter()  # fold_times.csv: the run is timed from here, after the package imports
 
 #Parse arguments from command line
 parser = argparse.ArgumentParser(description='Leiden clustering with greedy assignment and optional preprocessing.')
+parser.add_argument("--dataset", required=True, help="Dataset block of the config, e.g. IMMUcan")
+parser.add_argument("--config", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "leiden.json"),
+                    help="Method config with the defaults and per-dataset values; command-line values win")
 parser.add_argument('-i', '--input', dest='input', type = str, help='Path to input CSV file')
 parser.add_argument('-o', '--output', dest='output_path', type = str, help='Path to output folder (usually ends with dataset name). Do not put a slash in the end!')
 parser.add_argument('-s', '--split_col_name', dest='split_col_name', type=str, required=True, help='First non-marker column; all columns before it are used as markers (e.g. cell_id)')
-parser.add_argument('-e', '--exclude_markers', dest='exclude_markers', nargs='+', default=[], help='Marker names to exclude from clustering (e.g. DAPI)')
-parser.add_argument('-p', '--PCA', dest='PCA', action='store_true', help='Cluster on the first 30 PCs (default: False)')
-parser.add_argument('-t', '--transform', dest='transform', default='none', choices=['none', 'log1p', 'arcsinh'], help='Transformation applied to the markers after normalization (default: none)')
-parser.add_argument('-cf', '--cofactor', dest='cofactor', type=float, default=5.0, help='Cofactor for arcsinh, i.e. arcsinh(x / cofactor) (default: 5)')
-parser.add_argument('-n', '--normalization', dest='normalization', action='store_true', help='Perform normalization (default: False)')
-parser.add_argument('-ha', '--harmony', dest='harmony', action='store_true', help='Harmony integration on sample_id; on the PCs with -p, otherwise on the markers (default: False)')
-parser.add_argument('-l', '--log', dest='log', required= False, default='off', choices=['short', 'long', 'off'], help='Logging level: short, long, or off (default: long)')
-parser.add_argument('-it', '--iterations', dest='iterations', type=int, required= False, default=5, help='Number of iterations to run (default: 5)')
-parser.add_argument('-r', '--resolution', dest='resolution', type=float, required= False, default=1.0, help='Resolution for Leiden clustering (default: 1.0)')
-parser.add_argument('-sc', '--subcluster_times', dest='subcluster_times', type=int, default=0, help='Number of recursive subclustering rounds applied to the resulting clusters (default: 0 = off)')
-parser.add_argument('-sm', '--subcluster_min_cells', dest='subcluster_min_cells', type=int, default=20, help='Minimal number of cells a cluster needs to be subclustered (default: 20)')
-parser.add_argument('-sr', '--subcluster_resolution', dest='subcluster_resolution', type=float, default=1.0, help='Leiden resolution used for subclustering (default: 1.0)')
-parser.add_argument('-sp', '--subcluster_purity', dest='subcluster_purity', type=float, default=None, help='Clusters whose majority cell_type fraction is >= this are not subclustered further, -sc is then the max depth. Uses the ground truth (oracle setting) (default: None = off)')
-args = parser.parse_args()
+parser.add_argument('-e', '--exclude_markers', dest='exclude_markers', nargs='+', help='Marker names to exclude from clustering (e.g. DAPI)')
+parser.add_argument('-p', '--PCA', dest='PCA', action='store_true', help='Cluster on the first 30 PCs')
+parser.add_argument('-t', '--transform', dest='transform', choices=['none', 'log1p', 'arcsinh'], help='Transformation applied to the markers after normalization')
+parser.add_argument('-cf', '--cofactor', dest='cofactor', type=float, help='Cofactor for arcsinh, i.e. arcsinh(x / cofactor)')
+parser.add_argument('-n', '--normalization', dest='normalization', action='store_true', help='Perform normalization')
+parser.add_argument('-ha', '--harmony', dest='harmony', action='store_true', help='Harmony integration on sample_id; on the PCs with -p, otherwise on the markers')
+parser.add_argument('-l', '--log', dest='log', required= False, choices=['short', 'long', 'off'], help='Logging level: short, long, or off')
+parser.add_argument('-it', '--iterations', dest='iterations', type=int, required= False, help='Number of iterations to run')
+parser.add_argument('-r', '--resolution', dest='resolution', type=float, required= False, help='Resolution for Leiden clustering')
+parser.add_argument('-sc', '--subcluster_times', dest='subcluster_times', type=int, help='Number of recursive subclustering rounds applied to the resulting clusters')
+parser.add_argument('-sm', '--subcluster_min_cells', dest='subcluster_min_cells', type=int, help='Minimal number of cells a cluster needs to be subclustered')
+parser.add_argument('-sr', '--subcluster_resolution', dest='subcluster_resolution', type=float, help='Leiden resolution used for subclustering')
+parser.add_argument('-sp', '--subcluster_purity', dest='subcluster_purity', type=float, help='Clusters whose majority cell_type fraction is >= this are not subclustered further, -sc is then the max depth. Uses the ground truth (oracle setting)')
 
 # Suppress specific warning from anndata
 warnings.filterwarnings("ignore", category=ImplicitModificationWarning)
@@ -151,6 +154,8 @@ def leiden_with_greedy(adata, df, iterations, output_path, log, res, subcluster_
     timer.write(os.path.join(output_path, resolution + suffix, 'level3'))
 
 def main():
+    args = parser.parse_args()
+    fill_from_config(args, load_config(args.config, args.dataset))
     if args.log != 'off':
         logging_setup(args.output_path)
     adata, df = preprocessing(args.input, args.split_col_name, args.exclude_markers, args.PCA, args.normalization, args.transform, args.cofactor, args.harmony)

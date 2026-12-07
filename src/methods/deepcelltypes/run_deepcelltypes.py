@@ -13,6 +13,7 @@ import torch
 import json
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'utils'))
 from fold_timer import FoldTimer
+from benchmark_io import fill_from_config, load_config
 
 START = time.perf_counter()  # fold_times.csv: the run is timed from here, after the package imports
 
@@ -175,6 +176,9 @@ def run_deepcelltypes(
 
 def main():
     parser = argparse.ArgumentParser(description="Run DeepCellTypes on a dataset")
+    parser.add_argument("--dataset", required=True, help="Dataset block of the config, e.g. IMMUcan")
+    parser.add_argument("--config", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "deepcelltypes.json"),
+                        help="Method config with the defaults and per-dataset values; command-line values win")
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument(
         "--input_dirs",
@@ -211,13 +215,11 @@ def main():
     parser.add_argument(
         "--mpp",
         type=float,
-        required=True,
         help="Microns per pixel (mpp) for the images",
     )
     parser.add_argument(
         "--model_name",
         type=str,
-        required=True,
         help="Name of the DeepCellTypes model to use",
     )
     parser.add_argument(
@@ -229,28 +231,25 @@ def main():
     parser.add_argument(
         "--device",
         type=str,
-        default="cuda",
-        help="Device to run the model on (default: cuda)",
+        help="Device to run the model on",
     )
     parser.add_argument(
         "--num_data_loader_threads",
         type=int,
-        default=4,
-        help="Number of threads for the data loader (default: 4)",
+        help="Number of threads for the data loader",
     )
     parser.add_argument(
         "--n_runs",
         type=int,
-        default=1,
-        help="Number of runs for the model (default: 1)",
+        help="Number of runs for the model",
     )
     parser.add_argument(
         "--seed",
         type=int,
-        default=42,
-        help="Random seed for reproducibility (default: 42)",
+        help="Random seed for reproducibility",
     )
     args = parser.parse_args()
+    fill_from_config(args, load_config(args.config, args.dataset))
 
     image_seg_pairs = []
     if args.input_dirs:

@@ -1,0 +1,23 @@
+{
+  "method": "scyan",
+  "defaults": {
+    "seed": 42,
+    "n_runs": 1,
+    "granularity_level": "level3",
+    "accelerator": "cpu",
+    "prior_std": 0.3,
+    "patience": 10,
+    "temperature": 0.5,
+    "log1p": false
+  },
+  "datasets": {
+    "cHL_2_MIBI": {
+      "scaling": 1000,
+      "prior_std": 0.5,
+      "log1p": true
+    },
+    "IMMUcan": {
+      "patience": 6
+    }
+  }
+}

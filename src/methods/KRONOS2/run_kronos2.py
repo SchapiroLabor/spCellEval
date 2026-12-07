@@ -27,7 +27,6 @@ Usage
 -----
 python run_kronos2.py all \\
     --dataset-path <data_root>/IMMUcan \\
-    --config       src/methods/configs/kronos2.json \\
     --output-dir   <results>/kronos2/IMMUcan
 """
 
@@ -246,7 +245,8 @@ def build_parser():
         p = sub.add_parser(mode, help=help_text, formatter_class=argparse.ArgumentDefaultsHelpFormatter)
         p.add_argument('--dataset-path', required=True,
                        help='Dataset directory (markers.txt, quantification/, raw_images/, segmentation/)')
-        p.add_argument('--config', required=True, help='Path to kronos2.json')
+        p.add_argument('--config', default=str(Path(__file__).with_name('kronos2.json')),
+                       help='Method config with the defaults and per-dataset values; command-line values win')
         p.add_argument('--output-dir', required=True)
         p.add_argument('--spceleval-dir', default=None)
         p.add_argument('--folds-dir', default=None, help='k-fold directory, absolute or relative to --dataset-path')

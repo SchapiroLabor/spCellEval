@@ -8,6 +8,7 @@ import torch
 import time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'utils'))
 from fold_timer import FoldTimer
+from benchmark_io import fill_from_config, load_config
 
 START = time.perf_counter()  # fold_times.csv: the run is timed from here, after the package imports
 
@@ -57,22 +58,26 @@ def run_astir(
 
 def main():
     parser = argparse.ArgumentParser(description="Run ASTIR with specified parameters.")
+    parser.add_argument("--dataset", required=True, help="Dataset block of the config, e.g. IMMUcan")
+    parser.add_argument("--config", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "astir.json"),
+                        help="Method config with the defaults and per-dataset values; command-line values win")
     parser.add_argument('--quant_path', type=str, required=True, help='Path to the quantification tableCSV file.')
     parser.add_argument('--decision_matrix_path', type=str, required=True, help='Path to the decision matrix YAML file.')
     parser.add_argument('--separate_col', type=str, default=None, help='Column name to separate marker columns from other features, is required if scaling is not None.')
-    parser.add_argument('--scaling', type=float, default=None, help='Scaling factor for markers, separate_col must be specified if scaling is not None.')
-    parser.add_argument('--log1p', action='store_true', help='Apply log1p transformation to the marker columns. Separate_col must be specified for this.')
-    parser.add_argument('--device', type=str, default='cuda', help='Device to run ASTIR on (default: cuda).')
-    parser.add_argument('--max_epochs', type=int, default=50, help='Maximum number of epochs for training (default: 50).')
-    parser.add_argument('--n_init', type=int, default=5, help='Number of initializations for training (default: 5).')
-    parser.add_argument('--n_init_epochs', type=int, default=5, help='Number of epochs for each initialization (default: 5).')
-    parser.add_argument('--delta_loss', type=float, default=0.001, help='Delta loss for convergence (default: 0.001).')
-    parser.add_argument('--learning_rate', type=float, default=0.001, help='Learning rate for training (default: 0.001).')
-    parser.add_argument('--batch_size', type=int, default=128, help='Batch size for training (default: 128).')
-    parser.add_argument('--random_seed', type=int, default=42, help='Random seed for reproducibility (default: 42).')
-    parser.add_argument('--n_runs', type=int, default=5, help='Number of runs for the ASTIR algorithm (default: 5).')
+    parser.add_argument('--scaling', type=float, help='Scaling factor for markers, separate_col must be specified if scaling is not None.')
+    parser.add_argument('--log1p', action="store_true", default=None, help='Apply log1p transformation to the marker columns. Separate_col must be specified for this.')
+    parser.add_argument('--device', type=str, help='Device to run ASTIR on.')
+    parser.add_argument('--max_epochs', type=int, help='Maximum number of epochs for training.')
+    parser.add_argument('--n_init', type=int, help='Number of initializations for training.')
+    parser.add_argument('--n_init_epochs', type=int, help='Number of epochs for each initialization.')
+    parser.add_argument('--delta_loss', type=float, help='Delta loss for convergence.')
+    parser.add_argument('--learning_rate', type=float, help='Learning rate for training.')
+    parser.add_argument('--batch_size', type=int, help='Batch size for training.')
+    parser.add_argument('--random_seed', type=int, help='Random seed for reproducibility.')
+    parser.add_argument('--n_runs', type=int, help='Number of runs for the ASTIR algorithm.')
     parser.add_argument('--output_path', type=str, required=True, help='Path to save the ASTIR results.')
     args = parser.parse_args()
+    fill_from_config(args, load_config(args.config, args.dataset))
 
     torch.device(args.device)  
     run_astir(
