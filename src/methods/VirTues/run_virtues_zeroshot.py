@@ -14,7 +14,7 @@ its pixels (virtues.utils.segmentation.assign_cell_types). VirTues' own instance
 segmentation is not used: cells come from our segmentation masks.
 
 Markers (exclusions, UniProt map) and marker embeddings are shared with
-run_virtues.py via configs/virtues.json.
+run_virtues.py via virtues.json.
 The segmentation head needs a newer VirTues checkout than run_virtues.py
 (bunnelab/virtues at 2c9c6cb or later), passed as --virtues-dir.
 
@@ -23,11 +23,14 @@ Fibroblasts /Stroma, Myeloid, Tumor, Vessel / Endo.); mapping them onto a
 dataset's cell types is left to the evaluation. Nothing is trained, so the
 folds only select the test cells written to each predictions_<fold>.csv.
 
+Run times (VIRTUES_zeroshot/level3/fold_times.csv): every image is predicted once, as the
+folds' test sets share images, so the prediction is in 'shared' (with loading the data and the
+model); fold time = selecting and writing the fold's test cells.
+
 Usage
 -----
 python src/methods/VirTues/run_virtues_zeroshot.py \\
     --dataset-path <data>/IMMUcan \\
-    --config       src/methods/configs/virtues.json \\
     --virtues-dir  <VirTues checkout with the segmentation head> \\
     --output-dir   <results>/IMMUcan/virtues_zeroshot
 """
@@ -50,6 +53,9 @@ from run_virtues import get_clean_markers  # noqa: E402
 from benchmark_io import (  # noqa: E402  (path set by run_virtues)
     fill_from_config, load_benchmark_data, load_config, read_image, read_markers, read_segmentation,
 )
+from fold_timer import FoldTimer  # noqa: E402
+
+START = time.perf_counter()  # fold_times.csv: the run is timed from here, after the package imports
 
 # Weights published with a segmentation head, and the head's classes (notebooks/3_demo_segmentation.ipynb)
 CHECKPOINTS = {'sp32': ('virtues-sp32/model.safetensors', 'virtues-sp32/segmentation-head.safetensors')}
@@ -134,7 +140,8 @@ def build_parser():
                                 formatter_class=argparse.ArgumentDefaultsHelpFormatter)
     p.add_argument('--dataset-path', required=True,
                    help='Dataset directory (markers.txt, quantification/, raw_images/, segmentation/)')
-    p.add_argument('--config', required=True, help='Path to virtues.json')
+    p.add_argument('--config', default=str(SCRIPT_DIR / 'virtues.json'),
+                   help='Method config with the defaults and per-dataset values; command-line values win')
     p.add_argument('--virtues-dir', required=True, help='VirTues checkout with the segmentation head')
     p.add_argument('--output-dir', required=True)
     p.add_argument('--folds-dir', default=None, help='k-fold directory, absolute or relative to --dataset-path')
@@ -151,7 +158,6 @@ def build_parser():
 
 def main():
     args = build_parser().parse_args()
-    start = time.time()
     data_root = Path(args.dataset_path).resolve()
     cfg = load_config(args.config, data_root.name)
     fill_from_config(args, cfg)
@@ -179,11 +185,14 @@ def main():
     out_dir = Path(args.output_dir) / 'VIRTUES_zeroshot' / 'level3'
     out_dir.mkdir(parents=True, exist_ok=True)
     keys = pd.Series(list(zip(preds['image_id'], preds['cell_id'])))
+    timer = FoldTimer(START)
     for i, fold in enumerate(folds):
-        test = preds[keys.isin(fold['test']).values].rename(columns={'label': 'true_phenotype'})
-        test.assign(fold=i)[['image_id', 'cell_id', 'true_phenotype', 'fold', 'predicted_phenotype',
-                             'confidence']].to_csv(out_dir / f'predictions_{i}.csv', index=False)
-    print(f"{len(preds):,} cells -> {out_dir} | {time.time() - start:.0f}s")
+        with timer.fold(i):
+            test = preds[keys.isin(fold['test']).values].rename(columns={'label': 'true_phenotype'})
+            test.assign(fold=i)[['image_id', 'cell_id', 'true_phenotype', 'fold', 'predicted_phenotype',
+                                 'confidence']].to_csv(out_dir / f'predictions_{i}.csv', index=False)
+    timer.write(out_dir)
+    print(f"{len(preds):,} cells -> {out_dir}")
 
 
 if __name__ == '__main__':

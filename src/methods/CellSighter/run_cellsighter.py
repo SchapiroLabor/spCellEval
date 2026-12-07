@@ -22,6 +22,11 @@ train     Train ensemble member --run of fold --fold and evaluate it on the fold
           (one GPU; run several in parallel).
 predict   Average the members of each fold into CELLSIGHTER_supervised/level3/predictions_<fold>.csv.
 
+Run times (CELLSIGHTER_supervised/level3/fold_times.csv): prepare and every train job write their
+wall time (from after the imports) to time_s.txt; predict adds them up. Fold time = the fold's
+n_runs train jobs (summed, so GPU time when they run in parallel) + averaging them; 'shared' =
+prepare + predict's data loading.
+
 Usage
 -----
 python src/methods/CellSighter/run_cellsighter.py {prepare,train,predict} \\
@@ -37,6 +42,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
@@ -46,10 +52,22 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'utils'))
 from benchmark_io import (  # noqa: E402
     fill_from_config, load_benchmark_data, load_config, read_image, read_markers, read_segmentation,
 )
+from fold_timer import FoldTimer  # noqa: E402
+
+START = time.perf_counter()  # fold_times.csv: the run is timed from here, after the package imports
 
 # config keys passed through to the authors' config.json
 CELLSIGHTER_KEYS = ['crop_input_size', 'crop_size', 'epoch_max', 'lr', 'batch_size', 'num_workers',
                     'sample_batch', 'to_pad', 'hierarchy_match', 'aug']
+
+
+def write_time(path):
+    """Wall time of this process since START -> <path>/time_s.txt (added up by predict)."""
+    (path / 'time_s.txt').write_text(f'{time.perf_counter() - START:.2f}\n')
+
+
+def read_time(path):
+    return float((path / 'time_s.txt').read_text())
 
 
 def image_sets(folds, fold):
@@ -80,6 +98,7 @@ def prepare(args, cfg, meta_df, img_paths, seg_paths):
         np.savez(root / 'data' / 'images' / f'{img_id}.npz', data=img)
         np.savez(root / 'cells' / f'{img_id}.npz', data=seg)
         (root / 'cells2labels' / f'{img_id}.txt').write_text('\n'.join(map(str, labels)) + '\n')
+    write_time(root)
     print(f"Prepared {meta_df['image_id'].nunique()} images, {len(keep)} channels, "
           f"{len(classes)} classes -> {root}")
 
@@ -100,34 +119,21 @@ def authors_config(args, cfg, train_set, val_set, weights=''):
             'channels_path': str(root / 'CellTypes' / 'channels.txt'), 'weight_to_eval': weights}
 
 
-def evaluate(args, cfg, folds, fold, run_dir):
-    """The authors' eval.py with the run's last weights on the fold's test images -> val_results.csv."""
-    train_set, test_set = image_sets(folds, fold)
-    weights = run_dir / f"weights_{cfg['epoch_max'] - 1}_count.pth"
-    run_authors_script('eval.py', run_dir, authors_config(args, cfg, train_set, test_set, str(weights)), args)
-
-
 def train(args, cfg, folds):
-    train_set, _ = image_sets(folds, args.fold)
-    # The authors' train.py scores val_set every 10 epochs (monitoring only; it needs a non-empty set).
-    # By default that is the training images themselves; --holdout-images N instead holds out N
-    # whole training images (to choose epoch_max). The fold's test images are never loaded here.
-    if args.holdout_images:
-        rng = np.random.default_rng(args.fold)
-        held_out = sorted(rng.choice(train_set, args.holdout_images, replace=False))
-        train_set, monitor = sorted(set(train_set) - set(held_out)), held_out
-    else:
-        monitor = train_set
-    stage = 'pilot' if args.holdout_images else 'runs'
-    run_dir = Path(args.output_dir) / stage / f'fold{args.fold}' / f'run{args.run}'
+    """Train ensemble member --run of fold --fold with the authors' train.py, then score the fold's test
+    images with its last weights (the authors' eval.py -> val_results.csv)."""
+    train_set, test_set = image_sets(folds, args.fold)
+    run_dir = Path(args.output_dir) / 'runs' / f'fold{args.fold}' / f'run{args.run}'
     run_dir.mkdir(parents=True, exist_ok=True)
-    run_authors_script('train.py', run_dir, authors_config(args, cfg, train_set, monitor), args)
+    # train.py scores val_set every 10 epochs for monitoring only and needs a non-empty set, so it gets
+    # the training images; the fold's test images are only loaded by eval.py
+    run_authors_script('train.py', run_dir, authors_config(args, cfg, train_set, train_set), args)
     last = run_dir / f"weights_{cfg['epoch_max'] - 1}_count.pth"
     for w in run_dir.glob('weights_*_count.pth'):
         if w != last:
             w.unlink()  # ResNet50 checkpoints of every epoch; only the last one is evaluated
-    if not args.holdout_images:
-        evaluate(args, cfg, folds, args.fold, run_dir)
+    run_authors_script('eval.py', run_dir, authors_config(args, cfg, train_set, test_set, str(last)), args)
+    write_time(run_dir)
     print(f"fold {args.fold} run {args.run}: {len(train_set)} training images -> {run_dir}")
 
 
@@ -135,24 +141,31 @@ def predict(args, cfg, folds, meta_df):
     classes = json.loads((Path(args.output_dir) / 'CellTypes' / 'label_map.json').read_text())
     out_dir = Path(args.output_dir) / 'CELLSIGHTER_supervised' / 'level3'
     out_dir.mkdir(parents=True, exist_ok=True)
-    last = f"weights_{cfg['epoch_max'] - 1}_count.pth"
-    for fold in range(len(folds)) if args.fold is None else [args.fold]:
-        runs = sorted((Path(args.output_dir) / 'runs' / f'fold{fold}').glob(f'run*/{last}'))
-        if len(runs) != cfg['n_runs']:
-            raise FileNotFoundError(f"fold {fold}: {len(runs)} of {cfg['n_runs']} trained runs found")
-        test = meta_df[[(i, c) in folds[fold]['test'] for i, c in zip(meta_df['image_id'], meta_df['cell_id'])]]
-        keys = pd.MultiIndex.from_frame(test[['image_id', 'cell_id']])
-        p = 0
-        for weights in runs:  # the authors' ensemble: mean of the members' class probabilities
-            if not (weights.parent / 'val_results.csv').exists():
-                evaluate(args, cfg, folds, fold, weights.parent)
-            res = pd.read_csv(weights.parent / 'val_results.csv', dtype={'image_id': str})
-            res = res.set_index(['image_id', 'cell_id'])['prob_list'].map(ast.literal_eval)
-            p = p + np.stack(res.loc[keys].to_numpy()) / len(runs)  # KeyError if a test cell is missing
-        test.rename(columns={'label': 'true_phenotype'}).assign(
-            fold=fold, predicted_phenotype=np.array(classes)[p.argmax(1)], confidence=p.max(1),
-        ).to_csv(out_dir / f'predictions_{fold}.csv', index=False)
-        print(f"fold {fold}: {len(runs)} runs, {len(test):,} test cells -> {out_dir}/predictions_{fold}.csv")
+    fold_ids = range(len(folds)) if args.fold is None else [args.fold]
+    runs = {fold: sorted((Path(args.output_dir) / 'runs' / f'fold{fold}').glob('run*/val_results.csv'))
+            for fold in fold_ids}
+    for fold, results in runs.items():
+        if len(results) != cfg['n_runs']:
+            raise FileNotFoundError(f"fold {fold}: {len(results)} of {cfg['n_runs']} evaluated runs found")
+    # the prepare step and the train jobs ran in other processes: their times are added to this one's
+    run_s = {fold: sum(read_time(r.parent) for r in results) for fold, results in runs.items()}
+    timer = FoldTimer(START - read_time(Path(args.output_dir) / 'CellTypes') - sum(run_s.values()))
+    for fold, results in runs.items():
+        with timer.fold(fold):
+            test = meta_df[[(i, c) in folds[fold]['test']
+                            for i, c in zip(meta_df['image_id'], meta_df['cell_id'])]]
+            keys = pd.MultiIndex.from_frame(test[['image_id', 'cell_id']])
+            p = 0
+            for path in results:  # the authors' ensemble: mean of the members' class probabilities
+                res = pd.read_csv(path, dtype={'image_id': str})
+                res = res.set_index(['image_id', 'cell_id'])['prob_list'].map(ast.literal_eval)
+                p = p + np.stack(res.loc[keys].to_numpy()) / len(results)  # KeyError if a test cell is missing
+            test.rename(columns={'label': 'true_phenotype'}).assign(
+                fold=fold, predicted_phenotype=np.array(classes)[p.argmax(1)], confidence=p.max(1),
+            ).to_csv(out_dir / f'predictions_{fold}.csv', index=False)
+        timer.folds[fold] += run_s[fold]
+        print(f"fold {fold}: {len(results)} runs, {len(test):,} test cells -> {out_dir}/predictions_{fold}.csv")
+    timer.write(out_dir)
 
 
 def build_parser():
@@ -173,8 +186,6 @@ def build_parser():
     parser.add_argument('--run', type=int, default=None, help='train: ensemble member, 0 .. n_runs-1')
     parser.add_argument('--device', default='cuda:0')
     parser.add_argument('--epoch-max', type=int, default=None)
-    parser.add_argument('--holdout-images', type=int, default=0,
-                        help='train: hold out N training images and monitor them (choosing epoch_max)')
     return parser
 
 
