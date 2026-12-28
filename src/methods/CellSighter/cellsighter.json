@@ -24,6 +24,41 @@
       "crop_input_size": 40,
       "crop_size": 80,
       "exclude_markers": []
+    },
+    "cHL_1_MIBI": {
+      "crop_input_size": 40,
+      "crop_size": 80,
+      "exclude_markers": []
+    },
+    "feto_maternal": {
+      "crop_input_size": 76,
+      "crop_size": 152,
+      "exclude_markers": ["Au", "Ca", "Co", "Fe", "Na", "Sc", "Si", "Ta", "background"]
+    },
+    "myeloma_IMC": {
+      "crop_input_size": 30,
+      "crop_size": 60,
+      "exclude_markers": ["1", "2", "3", "4", "5", "6"]
+    },
+    "Breast_Jun0524": {
+      "crop_input_size": 65,
+      "crop_size": 130,
+      "exclude_markers": []
+    },
+    "CRC_Feb2623": {
+      "crop_input_size": 61,
+      "crop_size": 122,
+      "exclude_markers": []
+    },
+    "GVHD_Feb1323": {
+      "crop_input_size": 57,
+      "crop_size": 114,
+      "exclude_markers": []
+    },
+    "Melanoma_Oct2522": {
+      "crop_input_size": 61,
+      "crop_size": 122,
+      "exclude_markers": ["Fe56"]
     }
   }
 }

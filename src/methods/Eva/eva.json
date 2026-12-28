@@ -37,6 +37,128 @@
         "PD-L1": "PDL1",
         "HLA1": "HLA-ABC"
       }
+    },
+    "cHL_1_MIBI": {
+      "exclude_markers": ["CD161", "SLP-76", "Histone H3", "CD153 (CD30L)", "pSLP-76", "dsDNA", "CD28", "anti-H2AX (pS139)", "IL-10"],
+      "exclude_labels": [],
+      "marker_name_map": {
+        "PD-1": "PD1",
+        "FoxP3": "FOXP3",
+        "Pax-5": "Pax5",
+        "TCRgd": "TCRgammadelta",
+        "RORgT": "RORgammaT",
+        "Na-K ATPase": "Na/K ATPase",
+        "Lag3": "LAG3",
+        "B2-Microglobulin": "B2M",
+        "Tox": "TOX",
+        "Ki-67": "Ki67",
+        "Granzyme B": "GranzymeB",
+        "PD-L1": "PDL1",
+        "HLA1": "HLA-ABC"
+      }
+    },
+    "cHL_CODEX": {
+      "exclude_markers": ["CCR6", "MUC.1", "DAPI.01"],
+      "exclude_labels": [],
+      "marker_name_map": {
+        "FoxP3": "FOXP3",
+        "b.Catenin": "bCatenin",
+        "T.bet": "Tbet",
+        "Cytokeratin": "PanCK",
+        "TCR.g.d": "TCRgammadelta",
+        "Tim.3": "TIM3",
+        "PD.1": "PD1",
+        "PD.L1": "PDL1",
+        "a.SMA": "aSMA",
+        "VISA": "VISTA",
+        "Collagen.4": "CollagenIV",
+        "MMP.9": "MMP9",
+        "LAG.3": "LAG3",
+        "BCL.2": "BCL2",
+        "Granzyme.B": "GranzymeB",
+        "HLA.DR": "HLA-DR",
+        "IDO.1": "IDO1"
+      }
+    },
+    "feto_maternal": {
+      "exclude_markers": ["Au", "CD80", "Ca", "Co", "Fe", "Galectin9", "H3", "HLAG", "HO1", "Ir", "Lck", "Na", "Sc", "Si", "Ta", "background"],
+      "exclude_labels": [],
+      "marker_name_map": {
+        "CK7": "Keratin7",
+        "DCSIGN": "CD209",
+        "GrB": "GranzymeB",
+        "IDO": "IDO1",
+        "VIM": "Vimentin",
+        "iNOS": "INOS"
+      }
+    },
+    "myeloma_IMC": {
+      "exclude_markers": ["1", "2", "3", "4", "5", "B4GALT1", "CathepsinK", "ATP5A", "RUNX2", "CS", "IL32", "GranzymeK", "PKM2", "HistoneH3", "CPT1A", "CD98", "ST6GAL1", "191Ir", "193Ir", "6"],
+      "exclude_labels": [],
+      "marker_name_map": {
+        "HIF1A": "HIF1a",
+        "IDO": "IDO1",
+        "CollagenTypeI": "CollagenI"
+      }
+    },
+    "Breast_Jun0524": {
+      "exclude_markers": ["gH2AX"],
+      "exclude_labels": [],
+      "marker_name_map": {
+        "HLADRDPDQ": "HLA-DR",
+        "ECAD": "Ecad",
+        "CK5": "Keratin5",
+        "CK7": "Keratin7",
+        "Pan_Keratin": "PanCK",
+        "COL1A1": "CollagenI"
+      }
+    },
+    "CRC_Feb2623": {
+      "exclude_markers": ["DRAQ5", "MUC1", "DNA"],
+      "exclude_labels": [],
+      "marker_name_map": {
+        "Cytokeratin": "PanCK",
+        "VIM": "Vimentin",
+        "Collagen": "CollagenI",
+        "SYP": "Synaptophysin",
+        "BCAT": "bCatenin",
+        "NAKATPASE": "Na/K ATPase",
+        "GZMB": "GranzymeB",
+        "P53": "p53",
+        "PDPN": "Podoplanin",
+        "CHGA": "ChromograninA"
+      }
+    },
+    "GVHD_Feb1323": {
+      "exclude_markers": ["Mucin", "Lysozyme", "dsDNA", "IgA"],
+      "exclude_labels": [],
+      "marker_name_map": {
+        "HLA1": "HLA-ABC",
+        "HLADRDPDQ": "HLA-DR",
+        "Calprotectin": "S100A8/9",
+        "VIM": "Vimentin",
+        "Collagen": "CollagenI",
+        "NAKATPASE": "Na/K ATPase",
+        "ECAD": "Ecad",
+        "GZMB": "GranzymeB",
+        "Keratin": "PanCK",
+        "TCF": "TCF1",
+        "CHGA": "ChromograninA"
+      }
+    },
+    "Melanoma_Oct2522": {
+      "exclude_markers": ["Fe56", "HH3", "HO1", "MPO_Calp"],
+      "exclude_labels": [],
+      "marker_name_map": {
+        "HLA1": "HLA-ABC",
+        "HLADRDPDQ": "HLA-DR",
+        "VIM": "Vimentin",
+        "BCAT": "bCatenin",
+        "NAKATPASE": "Na/K ATPase",
+        "IFNG": "IFNg",
+        "GZMB": "GranzymeB",
+        "TCF": "TCF1"
+      }
     }
   }
 }
